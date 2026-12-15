@@ -85,7 +85,7 @@ const pricing = {
           `Base: $${(data.base / factor).toFixed(2)}`,
           `Service Charge: $${(data.serviceCharge / factor).toFixed(2)}`,
           `Tax: $${(data.tax / factor).toFixed(2)}`,
-          data.discount != 0 ? `Discount: -($${data.discount})` : null
+          data.discount !== 0 ? `Discount: -($${data.discount})` : null
         ];
       },
       mostPopular: false,
