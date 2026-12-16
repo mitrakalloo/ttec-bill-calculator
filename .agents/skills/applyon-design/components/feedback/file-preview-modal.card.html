@@ -1,0 +1,49 @@
+<!-- @dsCard group="Overlays" viewport="820x720" name="File Preview Modal" subtitle="Document title, embedded preview" -->
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<script type="text/babel" src="../core/tweaks-panel.js"></script>
+<div id="root" style="background:var(--bg-page);padding:20px;position:relative;height:720px;box-sizing:border-box"></div>
+<script type="text/babel">
+const { FilePreviewModal, Button } = window.ApplyOnDesignSystem_0892d2;
+const { useTweaks, TweaksPanel, TweakSection, TweakToggle, TweakRadio } = window;
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "showMeta": true,
+  "extraActions": true,
+  "state": "document"
+}/*EDITMODE-END*/;
+function DocPreview(){
+  return (
+    <div style={{width:'100%',maxWidth:520,background:'var(--bg-surface)',border:'1px solid var(--border-default)',borderRadius:'var(--radius-sm)',padding:'32px 40px',fontFamily:'var(--font-sans)',color:'var(--text-primary)',lineHeight:1.7,boxSizing:'border-box'}}>
+      <div style={{fontSize:'var(--text-xs)',fontWeight:600,letterSpacing:'var(--tracking-eyebrow)',textTransform:'uppercase',color:'var(--sky-600)',marginBottom:8}}>Meridian Federal Credit Union</div>
+      <div style={{fontSize:'var(--text-lg)',fontWeight:600,marginBottom:12}}>Deposit Slip — Account ····4192</div>
+      <div style={{fontSize:'var(--text-base)',color:'var(--text-secondary)'}}>Date: March 14, 2026<br/>Cash: $0.00<br/>Checks: $1,480.25<br/>Total deposit: $1,480.25</div>
+      <div style={{marginTop:20,paddingTop:16,borderTop:'1px solid var(--border-default)',fontSize:'var(--text-xs)',color:'var(--text-tertiary)'}}>Teller copy · Branch 07 · Verified</div>
+    </div>
+  );
+}
+function Demo(){
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const [open, setOpen] = React.useState(true);
+  const actions = t.extraActions ? [{label:'Download', icon:'download', onClick:() => {}}] : [];
+  const common = {open, onClose:() => setOpen(false), actions, meta: t.showMeta ? 'PDF · 2 pages · 240 KB' : undefined, onAccept:() => {}, onReject:() => {}};
+  return (
+    <React.Fragment>
+      <Button variant="outline" onClick={() => setOpen(true)}>Open preview</Button>
+      {t.state === 'document'
+        ? <FilePreviewModal {...common} title="Deposit slip — March 14.pdf" kind="pdf"><DocPreview/></FilePreviewModal>
+        : <FilePreviewModal {...common} title="Unsupported-export.xlsx" kind="sheet" />}
+      <TweaksPanel>
+        <TweakSection label="Content" />
+        <TweakRadio label="Body" value={t.state} onChange={v => setTweak('state', v)} options={[{value:'document',label:'Preview'},{value:'unavailable',label:'No preview'}]} />
+        <TweakToggle label="Show file meta line" value={t.showMeta} onChange={v => setTweak('showMeta', v)} />
+        <TweakSection label="Footer" />
+        <TweakToggle label="Extra action (Download)" value={t.extraActions} onChange={v => setTweak('extraActions', v)} />
+      </TweaksPanel>
+    </React.Fragment>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo/>);
+</script>

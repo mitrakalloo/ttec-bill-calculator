@@ -1,0 +1,53 @@
+<!-- @dsCard group="Patterns" viewport="560x360" name="Contact Search" subtitle="Dropdown search over a contact list" -->
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<script type="text/babel" src="../core/tweaks-panel.js"></script>
+<div id="root" style="background:var(--bg-page);padding:20px;box-sizing:border-box"></div>
+<script type="text/babel">
+const { ContactSearch } = window.ApplyOnDesignSystem_0892d2;
+const { useTweaks, TweaksPanel, TweakSection, TweakToggle, TweakRadio } = window;
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "showBadges": true,
+  "badgesFirst": true,
+  "badgeTone": "accent",
+  "enableCreateContact": true,
+  "descriptionField": "numberEmail",
+  "displayMode": "dropdown"
+}/*EDITMODE-END*/;
+const CONTACTS = [
+  {id:'c1',name:'Renata Delgado',meta:'Member since 2019 · Checking, Auto loan',email:'r.delgado@example.com',number:'4192'},
+  {id:'c2',name:'Junichi Nakamura',meta:'Member since 2021 · Mortgage',email:'j.nakamura@example.com',number:'7734'},
+  {id:'c3',name:'Alexandra Whitfield',meta:'Member since 2016 · Savings, HELOC',email:'a.whitfield@example.com',number:'2051',badge:'Suggested'},
+  {id:'c4',name:'Marcus Osei',meta:'Member since 2023 · Checking',email:'m.osei@example.com',number:'8860'},
+  {id:'c5',name:'Theodore Brandt',meta:'Prospect · No accounts',email:'t.brandt@example.com',number:'1147',badge:'Suggested'},
+  {id:'c6',name:'John Doe',meta:'Member since 2020 · Checking',email:'j.doe@example.com',number:'3316'}
+];
+function Demo(){
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  return (
+    <React.Fragment>
+      <div style={{width:'100%',maxWidth:460,margin:'0 auto',background:'var(--bg-surface)',border:'1px solid var(--border-default)',borderRadius:'var(--radius-md)',boxShadow:'var(--shadow-sm)',padding:'var(--space-3)',boxSizing:'border-box'}}>
+        <ContactSearch key={t.badgeTone} contacts={CONTACTS} showBadges={t.showBadges} badgesFirst={t.badgesFirst} badgeTone={t.badgeTone} descriptionField={t.descriptionField} displayMode={t.displayMode}
+          emptyAction={t.enableCreateContact ? {label:'Create New Contact', onClick:q => console.log('create', q)} : undefined}
+          onSelect={c => console.log('select', c)} />
+      </div>
+      <TweaksPanel>
+        <TweakSection label="Badges" />
+        <TweakToggle label="Show badges" value={t.showBadges} onChange={v => setTweak('showBadges', v)} />
+        <TweakToggle label="Badged results first" value={t.badgesFirst} onChange={v => setTweak('badgesFirst', v)} />
+        <TweakRadio label="Tone" value={t.badgeTone} onChange={v => setTweak('badgeTone', v)} options={['neutral','accent','success']} />
+        <TweakSection label="Description" />
+        <TweakRadio label="Row description" value={t.descriptionField} onChange={v => setTweak('descriptionField', v)} options={['numberEmail','meta','email','number']} />
+        <TweakSection label="Layout" />
+        <TweakRadio label="Results display" value={t.displayMode} onChange={v => setTweak('displayMode', v)} options={['dropdown','inline']} />
+        <TweakSection label="Empty state" />
+        <TweakToggle label="Enable 'Create Contact' on no results" value={t.enableCreateContact} onChange={v => setTweak('enableCreateContact', v)} />
+      </TweaksPanel>
+    </React.Fragment>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo/>);
+</script>

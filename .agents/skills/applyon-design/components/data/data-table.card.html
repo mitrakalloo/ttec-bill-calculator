@@ -1,0 +1,69 @@
+<!-- @dsCard group="Data" viewport="700x340" name="Table" -->
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<script type="text/babel" src="../core/tweaks-panel.js"></script>
+<div id="root" style="background:var(--bg-page);padding:20px"></div>
+<script type="text/babel">
+const { DataTable, Badge, FloatingActionBar } = window.ApplyOnDesignSystem_0892d2;
+const { useTweaks, TweaksPanel, TweakSection, TweakToggle } = window;
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "showFooter": true,
+  "frozenFirstColumn": false,
+  "selectable": true
+}/*EDITMODE-END*/;
+function Demo(){
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const [selected,setSelected]=React.useState([]);
+  const [sortKey,setSortKey]=React.useState('name');
+  const [sortDir,setSortDir]=React.useState('asc');
+  const rows=[
+    {id:1,name:'R. Delgado',type:'Conventional',status:'Open',lender:'Meridian Capital',amount:'$420,000',rate:'6.25%',opened:'Jan 12, 2026'},
+    {id:2,name:'J. Nakamura',type:'FHA',status:'Resolved',lender:'Harborline Bank',amount:'$318,500',rate:'5.90%',opened:'Feb 3, 2026'},
+    {id:3,name:'S. Okafor',type:'VA',status:'Pending review',lender:'Redoak Financial',amount:'$275,000',rate:'6.10%',opened:'Mar 21, 2026'}
+  ];
+  const sorted=[...rows].sort((a,b)=>{
+    const cmp=String(a[sortKey]).localeCompare(String(b[sortKey]));
+    return sortDir==='asc'?cmp:-cmp;
+  });
+  return (
+    <React.Fragment>
+      <div style={{ position: 'relative' }}>
+      <DataTable
+        columns={[
+          {key:'name',label:'Applicant',sortable:true},
+          {key:'type',label:'Loan Type',sortable:true},
+          {key:'status',label:'Status',render:r=><Badge tone={r.status==='Open'?'accent':r.status==='Resolved'?'success':'warning'}>{r.status}</Badge>},
+          {key:'lender',label:'Lender',sortable:true},
+          {key:'amount',label:'Amount',align:'right'},
+          {key:'rate',label:'Rate',align:'right'},
+          {key:'opened',label:'Opened'}
+        ]}
+        rows={sorted} selectable={t.selectable} selected={selected} onSelectChange={setSelected}
+        sortKey={sortKey} sortDir={sortDir} onSortChange={(k,d)=>{setSortKey(k);setSortDir(d);}}
+        frozenFirstColumn={t.frozenFirstColumn}
+        footer={t.showFooter ? `${rows.length} applicants` : undefined} />
+      <FloatingActionBar
+        count={selected.length}
+        itemLabel="selected"
+        actions={[
+          { label: 'Export', icon: 'download', onClick: () => {} },
+          { label: 'Archive', icon: 'archive', onClick: () => {} },
+          { label: 'Delete', icon: 'trash-2', variant: 'danger', onClick: () => setSelected([]) }
+        ]}
+        onClear={() => setSelected([])} />
+      </div>
+      <TweaksPanel>
+        <TweakSection label="Layout" />
+        <TweakToggle label="Frozen First Column" value={t.frozenFirstColumn} onChange={v => setTweak('frozenFirstColumn', v)} />
+        <TweakToggle label="Checkbox Column" value={t.selectable} onChange={v => setTweak('selectable', v)} />
+        <TweakSection label="Footer" />
+        <TweakToggle label="Show Footer" value={t.showFooter} onChange={v => setTweak('showFooter', v)} />
+      </TweaksPanel>
+    </React.Fragment>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo/>);
+</script>

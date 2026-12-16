@@ -1,0 +1,226 @@
+.ds-btn {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: var(--text-base);
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard)
+}
+
+.ds-btn:disabled {
+  cursor: not-allowed;
+  opacity: .5
+}
+
+.ds-btn-sm {
+  padding: var(--space-2) var(--space-3)
+}
+
+.ds-btn-md,
+.ds-btn-lg {
+  padding: var(--space-2) var(--space-4)
+}
+
+.ds-btn-primary {
+  background: var(--slate-700);
+  color: var(--text-on-accent)
+}
+
+.ds-btn-primary:not(:disabled):hover {
+  background: var(--slate-900)
+}
+
+.ds-btn-secondary {
+  background: var(--slate-500);
+  color: var(--text-on-inverse)
+}
+
+.ds-btn-secondary:not(:disabled):hover {
+  background: var(--navy-800)
+}
+
+.ds-btn-outline {
+  background: transparent;
+  color: var(--text-primary);
+  border-color: var(--border-strong)
+}
+
+.ds-btn-outline:not(:disabled):hover {
+  border-color: var(--slate-500);
+  color: var(--slate-900)
+}
+
+.ds-btn-ghost {
+  background: transparent;
+  color: var(--text-primary)
+}
+
+.ds-btn-ghost:not(:disabled):hover {
+  background: #FFFFFF
+}
+
+.ds-btn-danger {
+  background: var(--status-danger);
+  color: var(--text-on-accent)
+}
+
+.ds-btn-danger:not(:disabled):hover {
+  background: color-mix(in srgb, var(--status-danger) 80%, black)
+}
+
+.ds-btn-success {
+  background: var(--status-success);
+  color: var(--text-on-accent)
+}
+
+.ds-btn-success:not(:disabled):hover {
+  background: color-mix(in srgb, var(--status-success) 80%, black)
+}
+
+.ds-btn-warning {
+  background: var(--status-warning);
+  color: var(--text-on-accent)
+}
+
+.ds-btn-warning:not(:disabled):hover {
+  background: color-mix(in srgb, var(--status-warning) 80%, black)
+}
+
+.ds-btn-outline-danger {
+  background: transparent;
+  color: var(--status-danger);
+  border-color: var(--status-danger)
+}
+
+.ds-btn-outline-danger:not(:disabled):hover {
+  background: color-mix(in srgb, var(--status-danger) 10%, transparent)
+}
+
+.ds-btn-outline-success {
+  background: transparent;
+  color: var(--status-success);
+  border-color: var(--status-success)
+}
+
+.ds-btn-outline-success:not(:disabled):hover {
+  background: color-mix(in srgb, var(--status-success) 10%, transparent)
+}
+
+.ds-btn-outline-warning {
+  background: transparent;
+  color: var(--status-warning);
+  border-color: var(--status-warning)
+}
+
+.ds-btn-outline-warning:not(:disabled):hover {
+  background: color-mix(in srgb, var(--status-warning) 10%, transparent)
+}
+
+.ds-icon-btn {
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: var(--text-base);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard)
+}
+
+.ds-icon-btn:disabled {
+  cursor: not-allowed;
+  opacity: .5
+}
+
+.ds-icon-btn-sm {
+  width: 30px;
+  height: 30px
+}
+
+.ds-icon-btn-md {
+  width: 36px;
+  height: 36px
+}
+
+.ds-icon-btn-lg {
+  width: 44px;
+  height: 44px
+}
+
+@media (max-width:767px) {
+
+  .ds-icon-btn-sm,
+  .ds-icon-btn-md {
+    width: 44px;
+    height: 44px
+  }
+}
+
+.ds-icon-btn-primary {
+  background: var(--slate-700);
+  color: var(--text-on-accent);
+  border: 1px solid transparent
+}
+
+.ds-icon-btn-primary:not(:disabled):hover {
+  background: var(--slate-900)
+}
+
+.ds-icon-btn-secondary {
+  background: var(--slate-500);
+  color: var(--text-on-inverse);
+  border: 1px solid transparent
+}
+
+.ds-icon-btn-secondary:not(:disabled):hover {
+  background: var(--navy-800)
+}
+
+.ds-icon-btn-outline {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong)
+}
+
+.ds-icon-btn-outline:not(:disabled):hover {
+  border-color: var(--slate-500);
+  color: var(--slate-900)
+}
+
+.ds-icon-btn-ghost {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid transparent
+}
+
+.ds-icon-btn-ghost:not(:disabled):hover {
+  background: var(--bg-surface-sunken)
+}
+
+.ds-btn-group {
+  display: inline-flex;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  overflow: hidden
+}
+
+.ds-btn-group-item {
+  font-weight: 600;
+  font-size: var(--text-base);
+  font-family: var(--font-sans);
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+  border: none;
+  border-left: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--text-secondary)
+}
+
+.ds-btn-group-item:first-child {
+  border-left: none
+}
+
+.ds-btn-group-item.is-active {
+  background: var(--bg-surface-sunken);
+  color: var(--slate-800)
+}

@@ -1,0 +1,7 @@
+.ds-demo-group{display:flex;flex-direction:column;gap:20px}
+.ds-demo-section{display:flex;flex-direction:column;gap:6px}
+.ds-demo-label{font-family:var(--font-sans);font-size:var(--text-sm);color:var(--text-tertiary)}
+.ds-demo-row{display:flex;gap:12px;align-items:center}
+.ds-demo-row-lg{display:flex;gap:24px;align-items:center}
+.ds-demo-inline{display:flex;align-items:center;gap:6px}
+.ds-demo-inline-lg{display:flex;align-items:center;gap:8px}

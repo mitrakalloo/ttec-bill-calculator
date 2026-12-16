@@ -1,0 +1,51 @@
+<!-- @dsCard group="Patterns" viewport="420x460" name="Notes Card" subtitle="Inline notes summary — header with View All, recent notes, composer pinned to bottom" -->
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<script type="text/babel" src="../core/tweaks-panel.js"></script>
+<div id="root" style="background:var(--bg-page);padding:20px;position:relative;min-height:460px"></div>
+<script type="text/babel">
+const { NotesCard, Card } = window.ApplyOnDesignSystem_0892d2;
+const { useTweaks, TweaksPanel, TweakSection, TweakSlider, TweakToggle } = window;
+const USERS = [
+  { id: 'u1', name: 'Priya Shah', role: 'Account Lead' },
+  { id: 'u2', name: 'Marcus Webb', role: 'Analyst' },
+  { id: 'u3', name: 'Dana Kim', role: 'Ops' }
+];
+const NOTES = [
+  { id: 'n1', body: 'Client wants the Q3 deck trimmed to 10 slides, lead with retention numbers.', author: 'Priya Shah', role: 'Account Lead', timestamp: 'Aug 20, 2026 · 4:12 PM', date: '2026-08-20T16:12:00' },
+  { id: 'n2', body: 'Renewal call moved to Thursday — finance wants updated pricing tiers before then.', author: 'Marcus Webb', role: 'Analyst', timestamp: 'Aug 19, 2026 · 11:02 AM', date: '2026-08-19T11:02:00' },
+  { id: 'n3', body: 'Flagged a discrepancy in the usage report for August, checking with data team.', author: 'Dana Kim', role: 'Ops', timestamp: 'Aug 18, 2026 · 3:45 PM', date: '2026-08-18T15:45:00' },
+  { id: 'n4', body: 'Onboarding kickoff scheduled, sent welcome packet and access credentials.', author: 'Priya Shah', role: 'Account Lead', timestamp: 'Aug 17, 2026 · 9:30 AM', date: '2026-08-17T09:30:00' },
+  { id: 'n5', body: 'Contract redline sent back — legal wants the liability clause reworded.', author: 'Marcus Webb', role: 'Analyst', timestamp: 'Aug 15, 2026 · 1:20 PM', date: '2026-08-15T13:20:00' }
+];
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "maxNotes": 3,
+  "emptyState": false
+}/*EDITMODE-END*/;
+function Demo(){
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const [notes, setNotes] = React.useState(NOTES);
+  return (
+    <React.Fragment>
+      <div style={{maxWidth:360}}>
+        <Card>
+          <NotesCard title="Notes" maxNotes={t.maxNotes} users={USERS}
+            notes={t.emptyState ? [] : notes} onViewAll={() => alert('Opening full notes drawer…')}
+            onAddNote={text => setNotes(ns => [{ id: 'n' + Date.now(), body: text, author: 'You', timestamp: 'Just now', date: new Date().toISOString() }, ...ns])}
+            onEditNote={(id, text) => setNotes(ns => ns.map(n => n.id === id ? { ...n, body: text, edited: true } : n))}
+            onDeleteNote={id => setNotes(ns => ns.filter(n => n.id !== id))} />
+        </Card>
+      </div>
+      <TweaksPanel>
+        <TweakSection label="Content" />
+        <TweakSlider label="Notes shown" value={t.maxNotes} min={1} max={5} step={1} onChange={v => setTweak('maxNotes', v)} />
+        <TweakToggle label="No notes attached" value={t.emptyState} onChange={v => setTweak('emptyState', v)} />
+      </TweaksPanel>
+    </React.Fragment>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo/>);
+</script>

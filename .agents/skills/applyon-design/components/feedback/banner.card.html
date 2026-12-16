@@ -1,0 +1,46 @@
+<!-- @dsCard group="Overlays" viewport="700x220" name="Banner" -->
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<script type="text/babel" src="../core/tweaks-panel.js"></script>
+<div id="root" style="background:var(--bg-page);padding:20px;min-height:220px;position:relative"></div>
+<script type="text/babel">
+const { Banner, Button } = window.ApplyOnDesignSystem_0892d2;
+const { useTweaks, TweaksPanel, TweakSection, TweakRadio, TweakToggle } = window;
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "tone": "danger"
+}/*EDITMODE-END*/;
+const TONE_COPY = {
+  neutral: { heading: 'Scheduled maintenance', description: 'Search and reporting will be briefly unavailable this Saturday from 2–4am ET.' },
+  info: { heading: 'New guidelines are available', description: 'Review the updated compliance checklist before submitting this quarter\u2019s filings.' },
+  success: { heading: 'Application submitted', description: 'Your renewal request has been received and is in the review queue.' },
+  warning: { heading: 'Application missing a signature', description: 'One or more required signature fields are incomplete.' },
+  danger: { heading: 'Could not process payment', description: 'The card on file was declined. Update billing details to continue.' }
+};
+function Demo(){
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const [visible, setVisible] = React.useState(true);
+  const copy = TONE_COPY[t.tone];
+  return (
+    <React.Fragment>
+      {visible ? (
+        <Banner
+          tone={t.tone}
+          heading={copy.heading}
+          description={copy.description}
+          actions={[{ label: 'Review Now' }, { label: 'Dismiss', variant: 'outline', onClick: () => setVisible(false) }]}
+        />
+      ) : (
+        <Button onClick={() => setVisible(true)}>Show banner</Button>
+      )}
+      <TweaksPanel>
+        <TweakSection label="Status" />
+        <TweakRadio label="Tone" value={t.tone} onChange={v => setTweak('tone', v)} options={['neutral','info','success','warning','danger']} />
+      </TweaksPanel>
+    </React.Fragment>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo/>);
+</script>

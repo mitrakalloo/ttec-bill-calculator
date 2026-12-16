@@ -1,0 +1,55 @@
+<!-- @dsCard group="Forms" viewport="640x560" name="DatePicker" -->
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<script type="text/babel" src="../core/tweaks-panel.js"></script>
+<div id="root" style="background:var(--bg-page);padding:20px"></div>
+<script type="text/babel">
+const { DatePicker } = window.ApplyOnDesignSystem_0892d2;
+const { useTweaks, TweaksPanel, TweakSection, TweakToggle, TweakSelect } = window;
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "range": true,
+  "dateFormat": "MMM D, YYYY",
+  "rangePresets": true,
+  "customPresets": false,
+  "limitDates": false
+}/*EDITMODE-END*/;
+const FORMATS = ["MMM D, YYYY", "DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD", "D MMMM YYYY"];
+const CUSTOM_PRESETS = [
+  { label: "Today", getValue: () => { const d = new Date(); d.setHours(0,0,0,0); return { start: d, end: d }; } },
+  { label: "This year", getValue: () => { const now = new Date(); return { start: new Date(now.getFullYear(), 0, 1), end: now }; } },
+  { label: "Last year", getValue: () => { const y = new Date().getFullYear() - 1; return { start: new Date(y, 0, 1), end: new Date(y, 11, 31) }; } },
+];
+function Demo(){
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const bounds = t.limitDates ? { minDate: new Date(new Date().setDate(new Date().getDate() - 30)), maxDate: new Date() } : {};
+  const presets = t.range ? (t.customPresets ? CUSTOM_PRESETS : t.rangePresets) : false;
+  return (
+    <React.Fragment>
+      <div style={{display:'flex',flexDirection:'column',gap:24}}>
+        <DatePicker key={t.range} label={t.range ? "Reporting period" : "Date of birth"} placeholder={t.range ? undefined : "Select date"} range={t.range} dateFormat={t.dateFormat} rangePresets={presets} {...bounds} />
+        <div style={{marginTop:80,marginLeft:'auto',width:180}}>
+          <div style={{fontSize:'var(--text-sm)',color:'var(--text-tertiary)',marginBottom:6,fontFamily:'var(--font-sans)'}}>Near right edge — clamps into view</div>
+          <DatePicker key={'near-right-'+t.range} label="Event date" placeholder="Select date" range={t.range} dateFormat={t.dateFormat} rangePresets={presets} {...bounds} />
+        </div>
+        <div style={{marginTop:180}}>
+          <div style={{fontSize:'var(--text-sm)',color:'var(--text-tertiary)',marginBottom:6,fontFamily:'var(--font-sans)'}}>Near bottom of viewport — opens upward</div>
+          <DatePicker key={'near-bottom-'+t.range} label="Event date" placeholder="Select date" range={t.range} dateFormat={t.dateFormat} rangePresets={presets} {...bounds} />
+        </div>
+      </div>
+      <TweaksPanel>
+        <TweakSection label="Behavior" />
+        <TweakToggle label="Range" value={t.range} onChange={v => setTweak('range', v)} />
+        <TweakSelect label="Date format" value={t.dateFormat} options={FORMATS} onChange={v => setTweak('dateFormat', v)} />
+        <TweakToggle label="Limit to last 30 days" value={t.limitDates} onChange={v => setTweak('limitDates', v)} />
+        <TweakSection label="Range presets" />
+        <TweakToggle label="Show presets" value={t.rangePresets} onChange={v => setTweak('rangePresets', v)} />
+        <TweakToggle label="Use custom presets" value={t.customPresets} onChange={v => setTweak('customPresets', v)} />
+      </TweaksPanel>
+    </React.Fragment>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo/>);
+</script>

@@ -1,0 +1,28 @@
+<!-- @dsCard group="Prompting" viewport="560x680" name="Clarifying Questions" subtitle="Structured multiple-choice intent check before running a task" -->
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<div id="root" style="background:var(--bg-page);padding:24px;display:flex;justify-content:center"></div>
+<script type="text/babel">
+const { ClarifyingQuestions } = window.ApplyOnDesignSystem_0892d2;
+const QUESTIONS = [
+  { id: 'doc', title: 'What are you drafting?', options: ['Adverse action letter', 'Loan estimate summary', 'Compliance memo'], allowOther: true },
+  { id: 'audience', title: 'Who is the audience?', subtitle: 'Select all that apply.', multi: true, options: ['Applicant', 'Compliance reviewer', 'Loan officer'] }
+];
+function Demo(){
+  const [result, setResult] = React.useState(null);
+  const [stepped, setStepped] = React.useState(false);
+  return (
+    <div style={{display:'flex',flexDirection:'column',gap:16,alignItems:'center',width:'100%'}}>
+      <label style={{display:'flex',alignItems:'center',gap:8,fontFamily:'var(--font-sans)',fontSize:'var(--text-sm)',color:'var(--text-secondary)'}}>
+        <input type="checkbox" checked={stepped} onChange={e=>setStepped(e.target.checked)} /> Stepped (one question at a time)
+      </label>
+      <ClarifyingQuestions key={stepped} mode={stepped ? 'stepped' : 'all'} intro="Two quick questions so the draft matches the right document and audience." questions={QUESTIONS} onSubmit={setResult} />
+      {result && <div style={{fontFamily:'var(--font-mono)',fontSize:'var(--text-sm)',color:'var(--text-secondary)',background:'var(--bg-surface)',border:'1px solid var(--border-default)',borderRadius:'var(--radius-md)',padding:12,width:480,boxSizing:'border-box'}}>{JSON.stringify(result)}</div>}
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo/>);
+</script>

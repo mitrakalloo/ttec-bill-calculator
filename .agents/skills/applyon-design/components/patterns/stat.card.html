@@ -1,0 +1,50 @@
+<!-- @dsCard group="Data" viewport="760x280" name="Statistic" -->
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<script type="text/babel" src="../core/tweaks-panel.js"></script>
+<div id="root" style="background:var(--bg-page);padding:20px;display:flex;align-items:center;justify-content:center;min-height:220px"></div>
+<script type="text/babel">
+const { StatCallout, StatStrip } = window.ApplyOnDesignSystem_0892d2;
+const { useTweaks, TweaksPanel, TweakSection, TweakToggle, TweakRadio, TweakColor } = window;
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "light": true,
+  "trend": "up",
+  "trendColor": "var(--status-danger)",
+  "showIcon": true,
+  "showFooter": false,
+  "layout": "bordered strip"
+}/*EDITMODE-END*/;
+function Demo(){
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  return (
+    <React.Fragment>
+      {t.layout === 'single' ? (
+        <StatCallout label="Revenue" value="$405,091.00" trend={t.trend === 'none' ? undefined : t.trend} trendValue={t.trend === 'up' ? '+4.75%' : '-2.10%'} trendColor={t.trendColor || undefined} footer={t.showFooter ? 'vs $380,214 last quarter' : undefined} showTrendIcon={t.showIcon} light={t.light} />
+      ) : (
+        <StatStrip
+          light={t.light}
+          variant="bordered"
+          stats={[
+            { label: 'Revenue', value: '$405,091', trend: t.trend === 'none' ? undefined : t.trend, trendValue: t.trend === 'up' ? '+4.75%' : t.trend === 'down' ? '-2.10%' : '0.0%', trendColor: t.trendColor || undefined, footer: t.showFooter ? 'vs $380,214 last quarter' : undefined, showTrendIcon: t.showIcon },
+            { label: 'Active Users', value: '12,480', trend: 'up', trendValue: '+2.1%', showTrendIcon: t.showIcon },
+            { label: 'Churn Rate', value: '1.8%', trend: 'flat', trendValue: '0.0%', showTrendIcon: t.showIcon },
+          ]}
+        />
+      )}
+      <TweaksPanel>
+        <TweakSection label="Variant" />
+        <TweakRadio label="Layout" value={t.layout} options={['single', 'bordered strip']} onChange={v => setTweak('layout', v)} />
+        <TweakToggle label="Light Background" value={t.light} onChange={v => setTweak('light', v)} />
+        <TweakRadio label="Trend" value={t.trend} options={['up', 'down', 'flat', 'none']} onChange={v => setTweak('trend', v)} />
+        <TweakColor label="Trend Color" value={t.trendColor || 'var(--status-success)'} options={['var(--status-success)', 'var(--status-warning)', 'var(--status-danger)', 'var(--status-info)']} onChange={v => setTweak('trendColor', v)} />
+        <TweakToggle label="Trend Icon" value={t.showIcon} onChange={v => setTweak('showIcon', v)} />
+        <TweakToggle label="Footer Value" value={t.showFooter} onChange={v => setTweak('showFooter', v)} />
+      </TweaksPanel>
+    </React.Fragment>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo/>);
+</script>

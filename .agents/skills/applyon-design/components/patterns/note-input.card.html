@@ -1,0 +1,48 @@
+<!-- @dsCard group="Components" viewport="640x220" name="Note input" subtitle="Compact composer with @mention autocomplete, inline CTA, and a live character counter" -->
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<script type="text/babel" src="../core/tweaks-panel.js"></script>
+<div id="root" style="background:var(--bg-page);padding:20px"></div>
+<script type="text/babel">
+const { NoteInput } = window.ApplyOnDesignSystem_0892d2;
+const { useTweaks, TweaksPanel, TweakSection, TweakSlider, TweakToggle, TweakText } = window;
+const EXISTING_NOTE = "Client asked for the closing date to move up a week — confirm with title company.";
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "maxLength": 280,
+  "disabled": false,
+  "rows": 1,
+  "editing": false
+}/*EDITMODE-END*/;
+function Demo(){
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const [posted, setPosted] = React.useState([]);
+  return (
+    <React.Fragment>
+      <div style={{maxWidth:520}}>
+        <NoteInput key={t.maxLength + '-' + t.editing} maxLength={t.maxLength} disabled={t.disabled} rows={t.rows}
+          editing={t.editing} defaultValue={t.editing ? EXISTING_NOTE : ''}
+          onSubmit={text => setPosted(p => [...p, text])}
+          onSave={text => { setPosted(p => [...p, text]); setTweak('editing', false); }}
+          onCancel={() => setTweak('editing', false)} />
+        {posted.length > 0 && (
+          <div style={{marginTop:16,display:'flex',flexDirection:'column',gap:8}}>
+            {posted.map((p,i) => <div key={i} style={{fontSize:'var(--text-sm)',color:'var(--text-secondary)',padding:'8px 10px',background:'var(--bg-surface-sunken)',borderRadius:'var(--radius-sm)'}}>{p}</div>)}
+          </div>
+        )}
+      </div>
+      <TweaksPanel>
+        <TweakSection label="Limits" />
+        <TweakSlider label="Max Length" value={t.maxLength} min={40} max={500} step={20} onChange={v => setTweak('maxLength', v)} />
+        <TweakSection label="State" />
+        <TweakToggle label="Disabled" value={t.disabled} onChange={v => setTweak('disabled', v)} />
+        <TweakSlider label="Rows" value={t.rows} min={1} max={6} step={1} onChange={v => setTweak('rows', v)} />
+        <TweakToggle label="Editing existing note" value={t.editing} onChange={v => setTweak('editing', v)} />
+      </TweaksPanel>
+    </React.Fragment>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo/>);
+</script>

@@ -1,0 +1,35 @@
+<!-- @dsCard group="Patterns" viewport="700x220" name="Add to Contact" subtitle="Trigger button + modal, composing the ContactSearch lookup" -->
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<script type="text/babel" src="../core/tweaks-panel.js"></script>
+<div id="root" style="background:var(--bg-page);padding:20px"></div>
+<script type="text/babel">
+const { AddToContact } = window.ApplyOnDesignSystem_0892d2;
+const { useTweaks, TweaksPanel, TweakSection, TweakToggle, TweakRadio, TweakText } = window;
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "variant": "primary",
+  "showAttachment": false,
+  "label": "Add to Contact"
+}/*EDITMODE-END*/;
+function Demo(){
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  return (
+    <React.Fragment>
+      <AddToContact key={t.variant + t.label + t.showAttachment} label={t.label} variant={t.variant}
+        attachment={t.showAttachment ? 'Deposit slip summary' : undefined}
+        onAttach={c => console.log('attach', c)} onCreate={c => console.log('create', c)} />
+      <TweaksPanel>
+        <TweakSection label="Trigger" />
+        <TweakText label="Button label" value={t.label} onChange={v => setTweak('label', v)} />
+        <TweakRadio label="Style" value={t.variant} options={[{value:'outline',label:'Outline'},{value:'primary',label:'Primary'}]} onChange={v => setTweak('variant', v)} />
+        <TweakSection label="Modal" />
+        <TweakToggle label="Name what's being attached" value={t.showAttachment} onChange={v => setTweak('showAttachment', v)} />
+      </TweaksPanel>
+    </React.Fragment>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo/>);
+</script>

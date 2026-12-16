@@ -1,0 +1,39 @@
+<!-- @dsCard group="Forms" viewport="640x380" name="MultiSelect" subtitle="Searchable, creatable chip multi-select" -->
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<script type="text/babel" src="../core/tweaks-panel.js"></script>
+<div id="root" style="background:var(--bg-page);padding:20px;min-height:340px;box-sizing:border-box"></div>
+<script type="text/babel">
+const { MultiSelect } = window.ApplyOnDesignSystem_0892d2;
+const { useTweaks, TweaksPanel, TweakSection, TweakToggle, TweakRadio } = window;
+const OPTIONS = [{value:'conv',label:'Conventional'},{value:'fha',label:'FHA'},{value:'va',label:'VA'},{value:'usda',label:'USDA'},{value:'jumbo',label:'Jumbo'},{value:'heloc',label:'HELOC'}];
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "searchable": true,
+  "creatable": true,
+  "searchPlacement": "inline",
+  "closeOnSelect": false
+}/*EDITMODE-END*/;
+function Demo(){
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  return (
+    <React.Fragment>
+      <div style={{maxWidth:360}}>
+        <MultiSelect key={JSON.stringify(t)} label="Loan Programs" options={OPTIONS} defaultValue={['conv','fha']}
+          searchable={t.searchable} creatable={t.creatable} searchPlacement={t.searchPlacement} closeOnSelect={t.closeOnSelect}
+          placeholder={t.creatable ? 'Search or add…' : 'Search…'} />
+      </div>
+      <TweaksPanel>
+        <TweakSection label="Behavior" />
+        <TweakToggle label="Searchable" value={t.searchable} onChange={v => setTweak('searchable', v)} />
+        <TweakToggle label="Allow adding new items" value={t.creatable} onChange={v => setTweak('creatable', v)} />
+        <TweakRadio label="Search placement" value={t.searchPlacement} options={['inline','popover']} onChange={v => setTweak('searchPlacement', v)} />
+        <TweakToggle label="Close on select" value={t.closeOnSelect} onChange={v => setTweak('closeOnSelect', v)} />
+      </TweaksPanel>
+    </React.Fragment>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo/>);
+</script>

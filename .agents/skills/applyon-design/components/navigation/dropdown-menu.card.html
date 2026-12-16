@@ -1,0 +1,50 @@
+<!-- @dsCard group="Components" viewport="700x220" name="Dropdown menu" -->
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<script type="text/babel" src="../core/tweaks-panel.js"></script>
+<div id="root" style="background:var(--bg-page);padding:40px;display:flex;gap:40px"></div>
+<script type="text/babel">
+const { DropdownMenu, IconButton, Button } = window.ApplyOnDesignSystem_0892d2;
+const { useTweaks, TweaksPanel, TweakSection, TweakToggle } = window;
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "searchable": true,
+  "showSelected": false,
+  "showNullOption": false
+}/*EDITMODE-END*/;
+function Demo(){
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const members = [
+    { avatar: 'AC', label: 'Alicia Chen', role: 'Program Manager' },
+    { avatar: 'MW', label: 'Marcus Webb', role: 'Compliance Analyst' },
+    { avatar: 'PN', label: 'Priya Nair', role: 'Underwriting Lead' },
+    { avatar: 'TD', label: 'Tom Delgado', role: 'Operations Manager' },
+    { avatar: 'SR', label: 'Sofia Reyes', role: 'Compliance Lead', selected: t.showSelected },
+    { avatar: 'BO', label: 'Ben Okafor', role: 'Risk Analyst' }
+  ];
+  return <React.Fragment>
+    <DropdownMenu trigger={<IconButton icon="more-vertical" variant="outline" label="More actions" />}
+      items={[
+        { icon: 'pencil', label: 'Rename' },
+        { icon: 'copy', label: 'Duplicate', shortcut: '⌘D' },
+        { icon: 'share-2', label: 'Share with team' },
+        { divider: true },
+        { icon: 'trash-2', label: 'Delete', destructive: true }
+      ]} />
+    <DropdownMenu trigger={<Button variant="outline">Assign Owner</Button>}
+      searchable={t.searchable}
+      searchPlaceholder="Search team members…"
+      nullOption={t.showNullOption ? { label: 'Unassigned', selected: !t.showSelected } : undefined}
+      items={members} />
+    <TweaksPanel>
+      <TweakSection label="Behavior" />
+      <TweakToggle label="Searchable" value={t.searchable} onChange={v => setTweak('searchable', v)} />
+      <TweakToggle label="Show selected checkmark" value={t.showSelected} onChange={v => setTweak('showSelected', v)} />
+      <TweakToggle label="Show unassigned option" value={t.showNullOption} onChange={v => setTweak('showNullOption', v)} />
+    </TweaksPanel>
+  </React.Fragment>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo/>);
+</script>

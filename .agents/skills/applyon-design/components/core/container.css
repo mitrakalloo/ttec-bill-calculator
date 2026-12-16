@@ -1,0 +1,6 @@
+.ds-container{width:100%;margin:0 auto;box-sizing:border-box;padding-left:var(--space-6);padding-right:var(--space-6)}
+.ds-container-sm{max-width:640px}
+.ds-container-md{max-width:900px}
+.ds-container-lg{max-width:var(--container-max)}
+.ds-container-xl{max-width:1440px}
+.ds-container-full{max-width:none}

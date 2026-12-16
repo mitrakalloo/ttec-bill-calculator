@@ -1,0 +1,1 @@
+Master-detail layout: a scrollable list pane on the left, a detail pane on the right that shows the selected item. Manages selection state and sorting internally; the caller supplies the list and detail renderers so the pattern works with any data shape (StackedList, DataTable rows, custom cards, etc). Use for inbox/case/record browsing UIs where one item is worked on at a time.

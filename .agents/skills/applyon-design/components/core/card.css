@@ -1,0 +1,4 @@
+.ds-card{background:var(--bg-surface);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:var(--shadow-sm)}
+.ds-card-header{padding:var(--space-3);border-bottom:1px solid var(--border-default);font-family:var(--font-sans);font-size:var(--text-lg);font-weight:700;margin-bottom:var(--space-2)}
+.ds-card-body{padding:var(--space-3)}
+.ds-card-footer{padding:var(--space-3);border-top:1px solid var(--border-default);background:var(--slate-50);margin-top:var(--space-2)}

@@ -1,0 +1,70 @@
+<!-- @dsCard group="Overlays" viewport="700x280" name="Toast" -->
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<script type="text/babel" src="../core/tweaks-panel.js"></script>
+<div id="root" style="background:var(--bg-page);padding:20px;height:280px;position:relative;overflow:hidden"></div>
+<script type="text/babel">
+const { Toast, Button } = window.ApplyOnDesignSystem_0892d2;
+const { useTweaks, TweaksPanel, TweakSection, TweakRadio, TweakToggle } = window;
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "tone": "success",
+  "position": "bottom",
+  "semantic": true,
+  "dismissable": true
+}/*EDITMODE-END*/;
+const TONE_COPY = {
+  success: { message: 'Contact saved', actionLabel: undefined },
+  error: { message: 'Could not send message', actionLabel: 'Retry' },
+  warning: { message: 'Application missing a signature', actionLabel: 'Review' },
+  info: { message: 'New guidelines are available', actionLabel: undefined }
+};
+const POSITION_STYLES = {
+  top: { top: 20, left: '50%', transform: 'translateX(-50%)' },
+  bottom: { bottom: 20, left: '50%', transform: 'translateX(-50%)' },
+  left: { bottom: 20, left: 20 },
+  right: { bottom: 20, right: 20 }
+};
+function Demo(){
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const [visible, setVisible] = React.useState(false);
+  const [closing, setClosing] = React.useState(false);
+  const timerRef = React.useRef(null);
+  const copy = TONE_COPY[t.tone];
+  const showToast = () => {
+    setVisible(true);
+    setClosing(false);
+    clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setClosing(true), 5000);
+  };
+  const hideToast = () => {
+    clearTimeout(timerRef.current);
+    setClosing(true);
+  };
+  return (
+    <React.Fragment>
+      <div style={{display:'flex',gap:12}}>
+        <Button onClick={showToast}>Show toast</Button>
+        <Button variant="outline" onClick={hideToast}>Hide toast</Button>
+      </div>
+      {visible && (
+        <div style={{ position: 'absolute', ...POSITION_STYLES[t.position] }}>
+          <Toast message={copy.message} tone={t.tone} actionLabel={copy.actionLabel} onAction={() => {}} semantic={t.semantic} dismissable={t.dismissable} closing={closing} onDismiss={hideToast} onExited={() => { setVisible(false); setClosing(false); }} />
+        </div>
+      )}
+      <TweaksPanel>
+        <TweakSection label="Status" />
+        <TweakRadio label="Tone" value={t.tone} onChange={v => setTweak('tone', v)} options={['success','error','warning','info']} />
+        <TweakSection label="Placement" />
+        <TweakRadio label="Position" value={t.position} onChange={v => setTweak('position', v)} options={['top','bottom','left','right']} />
+        <TweakSection label="Style" />
+        <TweakToggle label="Semantic Colouring" value={t.semantic} onChange={v => setTweak('semantic', v)} />
+        <TweakToggle label="Dismissable" value={t.dismissable} onChange={v => setTweak('dismissable', v)} />
+      </TweaksPanel>
+    </React.Fragment>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo/>);
+</script>

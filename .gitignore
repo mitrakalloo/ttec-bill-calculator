@@ -8,6 +8,8 @@ node_modules
 dist
 build
 bower_components
+__pycache__/
+*.pyc
 
 *.sublime*
 

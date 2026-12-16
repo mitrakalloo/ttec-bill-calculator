@@ -1,0 +1,41 @@
+<!-- @dsCard group="Patterns" viewport="420x420" name="Audit Trail Card" subtitle="Summary card linking out to the full audit trail drawer" -->
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<script type="text/babel" src="../core/tweaks-panel.js"></script>
+<div id="root" style="background:var(--bg-page);padding:20px;position:relative;min-height:420px"></div>
+<script type="text/babel">
+const { AuditTrailCard, AuditTrailDrawer, Card } = window.ApplyOnDesignSystem_0892d2;
+const { useTweaks, TweaksPanel, TweakSection, TweakSlider } = window;
+const ENTRIES = [
+  { id: 'a1', timestamp: 'Aug 20, 2026 · 4:12 PM', date: '2026-08-20T16:12:00', actor: 'Priya Shah', role: 'Compliance Officer', description: 'Approved wire transfer for $42,500.00', icon: 'check' },
+  { id: 'a2', timestamp: 'Aug 20, 2026 · 2:40 PM', date: '2026-08-20T14:40:00', actor: 'Marcus Webb', role: 'Underwriter', description: 'Updated borrower income from $68,000 to $71,500' },
+  { id: 'a3', timestamp: 'Aug 20, 2026 · 1:15 PM', date: '2026-08-20T13:15:00', actor: 'Dana Kim', role: 'Support', description: 'Viewed applicant SSN field', icon: 'eye' },
+  { id: 'a4', timestamp: 'Aug 19, 2026 · 5:30 PM', date: '2026-08-19T17:30:00', actor: 'Priya Shah', role: 'Compliance Officer', description: 'Rejected AI-generated denial reason, cited outdated NCUA guidance' },
+  { id: 'a5', timestamp: 'Aug 19, 2026 · 10:44 AM', date: '2026-08-19T10:44:00', actor: 'Marcus Webb', role: 'Underwriter', description: 'Requested updated pay stub from applicant' }
+];
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "maxItems": 3
+}/*EDITMODE-END*/;
+function Demo(){
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const [drawerOpen, setDrawerOpen] = React.useState(false);
+  return (
+    <React.Fragment>
+      <div style={{maxWidth:380}}>
+        <Card>
+          <AuditTrailCard entries={ENTRIES} maxItems={t.maxItems} onViewAll={() => setDrawerOpen(true)} />
+        </Card>
+      </div>
+      <AuditTrailDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} record="Loan #48213" entries={ENTRIES} />
+      <TweaksPanel>
+        <TweakSection label="Content" />
+        <TweakSlider label="Max items" value={t.maxItems} min={1} max={8} step={1} onChange={v => setTweak('maxItems', v)} />
+      </TweaksPanel>
+    </React.Fragment>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo/>);
+</script>

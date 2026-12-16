@@ -1,0 +1,34 @@
+<!-- @dsCard group="Prompting" viewport="640x420" name="Inline Citation" subtitle="Hoverable in-text source marker; hover opens a popover with doc title, date, and topics" -->
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<div id="root" style="background:var(--bg-page);padding:32px;display:flex;flex-direction:column;gap:28px"></div>
+<script type="text/babel">
+const { InlineCitation } = window.ApplyOnDesignSystem_0892d2;
+const fundsDocs = [
+  { title: 'Funds Availability Policy §2.3', publishedDate: 'Jan 2025', pageNumber: 4, topics: ['Deposits', 'Compliance'], href: '#' },
+  { title: 'Reg CC Overview', publishedDate: 'Aug 2024', pageNumber: 12, topics: ['Regulatory'], href: '#' },
+];
+function Demo() {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 28, maxWidth: 560 }}>
+      <div>
+        <div style={{ fontFamily: 'var(--font-sans)', fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', marginBottom: 10, textTransform: 'uppercase', letterSpacing: 'var(--tracking-eyebrow)' }}>Label variant</div>
+        <p style={{ fontFamily: 'var(--font-sans)', fontSize: 'var(--text-body-lg)', color: 'var(--text-primary)', lineHeight: 'var(--leading-body)', margin: 0 }}>
+          <strong>Funds availability:</strong> Deposits are generally made available on the next business day, though larger or new-account deposits may be held longer under Reg CC exceptions.
+          <InlineCitation citations={fundsDocs} />
+        </p>
+      </div>
+      <div>
+        <div style={{ fontFamily: 'var(--font-sans)', fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', marginBottom: 10, textTransform: 'uppercase', letterSpacing: 'var(--tracking-eyebrow)' }}>Number variant</div>
+        <p style={{ fontFamily: 'var(--font-sans)', fontSize: 'var(--text-body-lg)', color: 'var(--text-primary)', lineHeight: 'var(--leading-body)', margin: 0 }}>
+          Wire transfers submitted after the daily cutoff are processed the following business day.<InlineCitation variant="number" index={1} citations={[{ title: 'Wire Transfer Operations Manual', publishedDate: 'Nov 2024', topics: ['Payments', 'Operations'] }]} /> International wires require additional sanctions screening before release.<InlineCitation variant="number" index={2} citations={[{ title: 'OFAC Sanctions Screening Procedure', publishedDate: 'May 2025', topics: ['Compliance', 'Risk'] }]} />
+        </p>
+      </div>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo />);
+</script>

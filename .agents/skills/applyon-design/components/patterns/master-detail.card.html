@@ -1,0 +1,63 @@
+<!-- @dsCard group="Patterns" viewport="900x480" name="Master-detail" -->
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<script type="text/babel" src="../core/tweaks-panel.js"></script>
+<div id="root" style="background:var(--bg-page);padding:20px;height:480px;box-sizing:border-box"></div>
+<script type="text/babel">
+const { MasterDetail, StackedList, Badge } = window.ApplyOnDesignSystem_0892d2;
+const { useTweaks, TweaksPanel, TweakSection, TweakRadio } = window;
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "sortDirection": "desc",
+  "device": "desktop"
+}/*EDITMODE-END*/;
+const ITEMS = [
+  {id:1, icon:'phone-incoming', title:'Renata Delgado', refNumber:'CL-4482', phone:'+1 (415) 555-0142', timestamp:'Today · 2:04pm', priority:2, badges:[{label:'Loan Request'},{label:'Requires action', tone:'warning'}]},
+  {id:2, icon:'phone-outgoing', title:'Junichi Nakamura', refNumber:'CL-4481', phone:'+1 (628) 555-0187', timestamp:'Today · 11:22am', priority:0, badges:[{label:'Service Request'},{label:'Resolved', tone:'success'}]},
+  {id:3, icon:'phone-incoming', title:'Samuel Okafor', refNumber:'CL-4479', phone:'+1 (510) 555-0119', timestamp:'Today · 10:11am', priority:1, badges:[{label:'Complaint'},{label:'Requires action', tone:'warning'}]}
+];
+function DetailView({ item }) {
+  return (
+    <div style={{ padding: 24, fontFamily: 'var(--font-sans)' }}>
+      <div style={{ fontSize: 'var(--text-lg)', fontWeight: 700, color: 'var(--text-primary)' }}>{item.title}</div>
+      <div style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-tertiary)', marginTop: 4 }}>{item.refNumber}</div>
+      <div style={{ color: 'var(--text-secondary)', marginTop: 12 }}>{item.phone} · {item.timestamp}</div>
+      <div style={{ display: 'flex', gap: 6, marginTop: 16 }}>
+        {item.badges.map(b => <Badge key={b.label} tone={b.tone}>{b.label}</Badge>)}
+      </div>
+    </div>
+  );
+}
+function List(props) {
+  return <StackedList {...props} />;
+}
+function Demo(){
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const isMobilePreview = t.device === 'mobile';
+  return (
+    <React.Fragment>
+      <div style={{ height: '100%', display: 'flex', justifyContent: isMobilePreview ? 'center' : 'stretch' }}>
+        <div style={{ width: isMobilePreview ? 375 : '100%', height: '100%' }}>
+          <MasterDetail
+            items={ITEMS}
+            ListComponent={List}
+            DetailComponent={DetailView}
+            sortBy="priority"
+            sortDirection={t.sortDirection}
+            listWidth={320}
+          />
+        </div>
+      </div>
+      <TweaksPanel>
+        <TweakSection label="Sort" />
+        <TweakRadio label="Priority order" value={t.sortDirection} options={['asc','desc']} onChange={v => setTweak('sortDirection', v)} />
+        <TweakSection label="Preview" />
+        <TweakRadio label="Device width" value={t.device} options={['desktop','mobile']} onChange={v => setTweak('device', v)} />
+      </TweaksPanel>
+    </React.Fragment>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo/>);
+</script>

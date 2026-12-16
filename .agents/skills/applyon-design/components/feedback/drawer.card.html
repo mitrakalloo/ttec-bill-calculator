@@ -1,0 +1,39 @@
+<!-- @dsCard group="Overlays" viewport="900x420" name="Drawer" -->
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<script type="text/babel" src="./tweaks-panel.js"></script>
+<div id="root" style="background:var(--bg-page);padding:20px;position:relative;height:420px;overflow:hidden"></div>
+<script type="text/babel">
+const { Drawer, Button } = window.ApplyOnDesignSystem_0892d2;
+const { useTweaks, TweaksPanel, TweakSection, TweakToggle, TweakRadio } = window;
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "position": "right",
+  "size": "medium",
+  "showDismiss": true
+}/*EDITMODE-END*/;
+function Demo(){
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const [open, setOpen] = React.useState(true);
+  return (
+    <React.Fragment>
+      <Button variant="outline" onClick={() => setOpen(true)}>Open drawer</Button>
+      <Drawer open={open} title="Loan file — Doe, J." onClose={() => setOpen(false)} showDismiss={t.showDismiss} position={t.position} size={t.size}
+        actions={[{label:'Cancel', onClick:() => setOpen(false)},{label:'Save', variant:'primary', onClick:() => setOpen(false)}]}>
+        <p style={{margin:'0 0 12px'}}>Application status, audit trail, and reviewer notes for this file live here. Nothing is transmitted without sign-off.</p>
+        <p style={{margin:0, color:'var(--text-secondary)'}}>Reg B and UDAAP checks passed as of 08/14.</p>
+      </Drawer>
+      <TweaksPanel>
+        <TweakSection label="Placement" />
+        <TweakRadio label="Position" value={t.position} onChange={v => setTweak('position', v)} options={['left','right']} />
+        <TweakRadio label="Size" value={t.size} onChange={v => setTweak('size', v)} options={['narrow','medium','wide']} />
+        <TweakSection label="Header" />
+        <TweakToggle label="Show Dismiss Button" value={t.showDismiss} onChange={v => setTweak('showDismiss', v)} />
+      </TweaksPanel>
+    </React.Fragment>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo/>);
+</script>

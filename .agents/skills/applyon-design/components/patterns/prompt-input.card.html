@@ -1,0 +1,59 @@
+<!-- @dsCard group="Prompting" viewport="700x260" name="Prompt input" -->
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<script type="text/babel" src="../core/tweaks-panel.js"></script>
+<div id="root" style="background:var(--bg-page);padding:20px;display:flex;flex-direction:column;gap:16"></div>
+<script type="text/babel">
+const { PromptInput } = window.ApplyOnDesignSystem_0892d2;
+const { useTweaks, TweaksPanel, TweakSection, TweakToggle } = window;
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "attachFile": false,
+  "attachContact": false,
+  "attachApplication": false,
+  "cycleAnimation": false,
+  "enableAttachFile": true,
+  "enableAttachContact": false,
+  "enableAttachApplication": false,
+  "enableShortcuts": false,
+  "enableTemplates": false,
+  "inlineLayout": true,
+  "disabled": false
+}/*EDITMODE-END*/;
+function Demo(){
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const promptRef = React.useRef(null);
+  const attachments = [
+    t.attachFile ? { label: 'APP-2148-C.pdf', icon: 'file-text' } : null,
+    t.attachContact ? { label: 'R. Delgado', icon: 'user-round' } : null,
+    t.attachApplication ? { label: 'Application APP-2148-C', icon: 'file-check' } : null
+  ].filter(Boolean);
+  const cyclePrompts = ['Extract and summarize the key data fields from this photo, scan or document set.', 'Transcribe this recording and summarize the key points.', 'Send this member a secure checklist of the documents still needed to complete their file.'];
+  return (
+    <React.Fragment>
+      <PromptInput ref={promptRef} placeholder="Ask about a loan file…" attachments={attachments} cyclePlaceholders={t.cycleAnimation ? cyclePrompts : undefined} enableAttachFile={t.enableAttachFile} enableAttachContact={t.enableAttachContact} enableAttachApplication={t.enableAttachApplication} enableShortcuts={t.enableShortcuts} enableTemplates={t.enableTemplates} inlineLayout={t.inlineLayout} disabled={t.disabled} />
+      <TweaksPanel>
+        <TweakSection label="Simulate Attachments" />
+        <TweakToggle label="Attached File" value={t.attachFile} onChange={v => setTweak('attachFile', v)} />
+        <TweakToggle label="Attached Contact" value={t.attachContact} onChange={v => setTweak('attachContact', v)} />
+        <TweakToggle label="Attached Application" value={t.attachApplication} onChange={v => setTweak('attachApplication', v)} />
+        <TweakSection label="Placeholder" />
+        <TweakToggle label="Cycle Animation" value={t.cycleAnimation} onChange={v => setTweak('cycleAnimation', v)} />
+        <TweakSection label="Capabilities" />
+        <TweakToggle label="Enable Attach File" value={t.enableAttachFile} onChange={v => setTweak('enableAttachFile', v)} />
+        <TweakToggle label="Enable Attach Contact" value={t.enableAttachContact} onChange={v => setTweak('enableAttachContact', v)} />
+        <TweakToggle label="Enable Attach Application" value={t.enableAttachApplication} onChange={v => setTweak('enableAttachApplication', v)} />
+        <TweakToggle label="Enable shortcuts (@, #, /)" value={t.enableShortcuts} onChange={v => setTweak('enableShortcuts', v)} />
+        <TweakToggle label="Enable use template" value={t.enableTemplates} onChange={v => setTweak('enableTemplates', v)} />
+        <TweakSection label="Layout" />
+        <TweakToggle label="Inline (attach + input + submit in one row)" value={t.inlineLayout} onChange={v => setTweak('inlineLayout', v)} />
+        <TweakSection label="State" />
+        <TweakToggle label="Disabled" value={t.disabled} onChange={v => setTweak('disabled', v)} />
+      </TweaksPanel>
+    </React.Fragment>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo/>);
+</script>

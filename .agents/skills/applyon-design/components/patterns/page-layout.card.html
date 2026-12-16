@@ -1,0 +1,50 @@
+<!-- @dsCard group="Patterns" viewport="1200x760" name="Page layout" subtitle="Navbar + page sidebar + main content container" -->
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>
+html,body{margin:0}
+.ds-layout-annot{font-family:var(--font-mono);font-size:11px;letter-spacing:.02em;text-transform:uppercase;color:var(--sky-600);background:var(--sky-50,#eff8ff);border:1px dashed var(--sky-300,#93c5fd);border-radius:4px;padding:2px 6px;display:inline-block}
+</style>
+<div id="root" style="height:100vh;overflow:hidden;background:var(--bg-page)"></div>
+<script type="text/babel">
+const { Navbar, PageSidebar, Container, Breadcrumbs, Card } = window.ApplyOnDesignSystem_0892d2;
+
+function ContentCard({ title }) {
+  return (
+    <Card style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{title}</div>
+      <div style={{ height: 64, borderRadius: 'var(--radius-sm,4px)', background: 'repeating-linear-gradient(135deg, var(--slate-100) 0 8px, var(--slate-50) 8px 16px)', border: '1px solid var(--border-default)' }} />
+    </Card>
+  );
+}
+
+function Demo() {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', position: 'relative' }}>
+      <Navbar userName="Kayla Reyes" userEmail="kayla.reyes@meridianfed.com" />
+      <span className="ds-layout-annot" style={{ position: 'absolute', top: 8, right: 220 }}>Navbar — fixed top, full width</span>
+      <div style={{ display: 'flex', flex: '1 1 auto', minHeight: 0, position: 'relative' }}>
+        <PageSidebar activeItem="contacts" quotaUsed={312} quotaTotal={500} />
+        <span className="ds-layout-annot" style={{ position: 'absolute', top: 12, left: 12, zIndex: 2 }}>Page sidebar</span>
+        <div className="ds-main-content">
+          <span className="ds-layout-annot" style={{ position: 'absolute', top: 12, right: 24, zIndex: 2 }}>Main content container — max-width 1200px, centered</span>
+          <Breadcrumbs items={[{ label: 'Contacts' }, { label: 'Meridian Federal CU' }]} />
+          <div>
+            <h1 style={{ margin: 0, fontSize: 'var(--text-2xl)', color: 'var(--text-primary)' }}>Meridian Federal CU</h1>
+            <p style={{ margin: '4px 0 0', color: 'var(--text-secondary)' }}>Page content sits inside the container — this is where each screen's own layout starts.</p>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 16 }}>
+            <ContentCard title="Card" />
+            <ContentCard title="Card" />
+            <ContentCard title="Card" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo/>);
+</script>

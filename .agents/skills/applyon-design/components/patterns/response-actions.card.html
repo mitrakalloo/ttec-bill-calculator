@@ -1,0 +1,36 @@
+<!-- @dsCard group="Prompting" viewport="700x120" name="Response Actions" -->
+<link rel="stylesheet" href="../../styles.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<script type="text/babel" src="../core/tweaks-panel.js"></script>
+<div id="root" style="background:var(--bg-page);padding:20px"></div>
+<script type="text/babel">
+const { ResponseActions } = window.ApplyOnDesignSystem_0892d2;
+const { useTweaks, TweaksPanel, TweakSection, TweakToggle } = window;
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "allowRegenerate": false,
+  "allowFeedback": true,
+  "allowCopy": false
+}/*EDITMODE-END*/;
+function Demo(){
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  return (
+    <React.Fragment>
+      <ResponseActions
+        text="This is a scanned deposit slip for a Meridian Federal CU checking account."
+        actions={[{label:'Request New Document'},{label:'Add to Contact'},{label:'Flag Compliance'}]}
+        onFeedback={t.allowFeedback ? dir => console.log(dir) : undefined} onRedo={t.allowRegenerate ? () => console.log('redo') : undefined} onCopy={t.allowCopy ? () => navigator.clipboard.writeText('response text') : undefined}
+      />
+      <TweaksPanel>
+        <TweakSection label="Actions" />
+        <TweakToggle label="Allow Copy Response" value={t.allowCopy} onChange={v => setTweak('allowCopy', v)} />
+        <TweakToggle label="Allow Regenerate Response" value={t.allowRegenerate} onChange={v => setTweak('allowRegenerate', v)} />
+        <TweakToggle label="Allow Good/Bad Feedback" value={t.allowFeedback} onChange={v => setTweak('allowFeedback', v)} />
+      </TweaksPanel>
+    </React.Fragment>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo/>);
+</script>

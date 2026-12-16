@@ -1,0 +1,32 @@
+:root {
+  --breakpoint-sm: 480px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1440px;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+    font-size: 12px;
+}
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background: var(--bg-page);
+  line-height: var(--leading-body);
+  text-wrap: pretty;
+}
+a {
+  color: var(--text-link);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--text-link-hover);
+  text-decoration: underline;
+}
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}

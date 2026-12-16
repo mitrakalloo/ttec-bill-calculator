@@ -1,0 +1,2 @@
+- Use title casing for headers
+- Opt for relative timestamps with tooltip on hover for created at or updated at columns. Date columns such as date of birth, start dates, etc. should remain as non-relative timestamps
