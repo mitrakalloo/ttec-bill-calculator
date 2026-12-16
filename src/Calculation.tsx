@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { RadioGroup } from "@headlessui/react";
 import {
   BanknotesIcon,
   BoltIcon,
@@ -27,35 +26,10 @@ import {
 type InputMode = "kwh" | "bill";
 type DetailTab = "breakdown" | "schedule" | "guide";
 
-interface FrequencyOption {
-  readonly value: "bimonthly" | "monthly";
-  readonly label: string;
-  readonly periodLabel: string;
-  readonly priceSuffix: string;
-  readonly divisor: 1 | 2;
-}
-
 interface UsagePreset {
   readonly kwh: number;
   readonly label: string;
 }
-
-const FREQUENCIES: readonly FrequencyOption[] = [
-  {
-    value: "bimonthly",
-    label: "Bi-monthly",
-    periodLabel: "per 2 months",
-    priceSuffix: "/ 2 mos",
-    divisor: 1,
-  },
-  {
-    value: "monthly",
-    label: "Monthly",
-    periodLabel: "per month (est.)",
-    priceSuffix: "/ mo",
-    divisor: 2,
-  },
-];
 
 const USAGE_PRESETS: readonly UsagePreset[] = [
   { kwh: 800, label: "800 kWh" },
@@ -87,7 +61,6 @@ export default function Calculation() {
   const [inputMode, setInputMode] = useState<InputMode>("kwh");
   const [kwhInput, setKwhInput] = useState<string>("2500");
   const [billInput, setBillInput] = useState<string>("964.13");
-  const [frequency, setFrequency] = useState<FrequencyOption>(FREQUENCIES[0]);
   const [activeTab, setActiveTab] = useState<DetailTab>("breakdown");
 
   const billEstimate = useMemo(
@@ -112,16 +85,11 @@ export default function Calculation() {
     [bimonthlyKwh]
   );
 
-  const divisor = frequency.divisor;
   const hasSurcharge = proposedBill.surcharge > 0;
   const remainingExemptKwh = Math.max(
     0,
     SURCHARGE_EXEMPT_KWH_BIMONTHLY - bimonthlyKwh
   );
-
-  const actualTotalDisplay = actualBill.total / divisor;
-  const proposedTotalDisplay = proposedBill.total / divisor;
-  const surchargeDisplay = proposedBill.surcharge / divisor;
 
   const actualEffectiveRate =
     bimonthlyKwh > 0 ? actualBill.total / bimonthlyKwh : 0;
@@ -182,45 +150,14 @@ export default function Calculation() {
       {/* Compact Header */}
       <header className="bg-white border-b border-slate-200/90">
         <div className="max-w-6xl px-4 py-5 mx-auto sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="max-w-xl">
-              <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-[28px] leading-tight">
-                T&amp;TEC Bill Calculator
-              </h1>
-              <p className="mt-1 text-sm text-ink-muted sm:text-base">
-                Compare your current residential bill with the proposed
-                surcharge rates.
-              </p>
-            </div>
-
-            {/* Period Toggle */}
-            <div className="self-start sm:self-center">
-              <RadioGroup
-                value={frequency}
-                onChange={setFrequency}
-                className="inline-grid grid-cols-2 p-1 rounded-xl bg-slate-100 ring-1 ring-inset ring-slate-200"
-              >
-                <RadioGroup.Label className="sr-only">
-                  Billing display period
-                </RadioGroup.Label>
-                {FREQUENCIES.map((option) => (
-                  <RadioGroup.Option
-                    key={option.value}
-                    value={option}
-                    className={({ checked }) =>
-                      classNames(
-                        checked
-                          ? "bg-utility text-white shadow-sm"
-                          : "text-ink-muted hover:text-ink",
-                        "min-h-[40px] flex items-center justify-center px-4 text-sm font-semibold rounded-lg cursor-pointer transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-utility focus-visible:ring-offset-2"
-                      )
-                    }
-                  >
-                    <span>{option.label}</span>
-                  </RadioGroup.Option>
-                ))}
-              </RadioGroup>
-            </div>
+          <div className="max-w-2xl">
+            <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-[28px] leading-tight">
+              T&amp;TEC Bill Calculator
+            </h1>
+            <p className="mt-1 text-sm text-ink-muted sm:text-base">
+              Enter your regular 2-month T&amp;TEC bill to see what you pay now
+              and what changes under the proposed surcharge.
+            </p>
           </div>
         </div>
       </header>
@@ -234,17 +171,16 @@ export default function Calculation() {
           {/* Left Column: Usage Input Controls */}
           <div className="p-5 bg-white border rounded-2xl border-slate-200/90 shadow-sm sm:p-6 lg:col-span-5 lg:sticky lg:top-6">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-semibold text-ink">Your usage</h2>
-              <span className="text-xs font-medium text-ink-muted">
-                2-month T&amp;TEC bill
-              </span>
+              <h2 className="text-base font-semibold text-ink">
+                Your 2-month T&amp;TEC bill
+              </h2>
             </div>
 
             {/* Input Mode Switcher */}
             <div
               className="grid grid-cols-2 gap-1 p-1 mt-3 rounded-xl bg-slate-100"
               role="tablist"
-              aria-label="Input method"
+              aria-label="Choose how to enter your bill"
             >
               <button
                 type="button"
@@ -259,7 +195,7 @@ export default function Calculation() {
                 )}
               >
                 <BoltIcon className="w-4 h-4 text-utility" aria-hidden="true" />
-                Enter kWh used
+                I know my kWh
               </button>
               <button
                 type="button"
@@ -277,7 +213,7 @@ export default function Calculation() {
                   className="w-4 h-4 text-utility"
                   aria-hidden="true"
                 />
-                Enter current bill ($)
+                I know my $ bill
               </button>
             </div>
 
@@ -289,7 +225,7 @@ export default function Calculation() {
                     htmlFor="kwh-input"
                     className="block text-sm font-medium text-ink"
                   >
-                    Bi-monthly electricity used (kWh)
+                    Electricity used on your 2-month bill (kWh)
                   </label>
                   <div className="relative mt-1.5">
                     <input
@@ -311,9 +247,9 @@ export default function Calculation() {
                   <p className="mt-2 text-xs text-ink-muted tabular-nums">
                     About{" "}
                     <strong className="font-semibold text-ink">
-                      {formatNumber(bimonthlyKwh / 2, 0)} kWh/month
+                      {formatNumber(bimonthlyKwh / 2, 0)} kWh per month
                     </strong>{" "}
-                    or {formatNumber(bimonthlyKwh / 60, 1)} kWh/day.
+                    ({formatNumber(bimonthlyKwh / 60, 1)} kWh per day).
                   </p>
                 </div>
               ) : (
@@ -322,7 +258,7 @@ export default function Calculation() {
                     htmlFor="bill-input"
                     className="block text-sm font-medium text-ink"
                   >
-                    Current bi-monthly T&amp;TEC bill (TT$)
+                    Amount on your current 2-month bill (TT$)
                   </label>
                   <div className="relative mt-1.5">
                     <div className="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
@@ -352,7 +288,7 @@ export default function Calculation() {
                       <strong className="font-semibold text-ink">
                         {formatNumber(billEstimate.kwh)} kWh
                       </strong>{" "}
-                      / 2 mos
+                      every 2 months
                     </span>
                     {billEstimate.rebateApplied && (
                       <span className="inline-flex items-center px-2 py-0.5 font-semibold text-emerald-800 bg-emerald-50 rounded-md ring-1 ring-inset ring-emerald-200">
@@ -373,7 +309,7 @@ export default function Calculation() {
             <div className="mt-6">
               <div className="flex items-center justify-between text-xs mb-2">
                 <span className="font-medium text-ink-muted">
-                  Adjust usage
+                  Or drag to test usage
                 </span>
                 <span className="font-semibold tabular-nums text-ink">
                   {formatNumber(bimonthlyKwh, 0)} kWh
@@ -384,7 +320,7 @@ export default function Calculation() {
               <div className="relative py-2">
                 <input
                   type="range"
-                  aria-label="Bi-monthly kWh slider"
+                  aria-label="2-month kWh usage slider"
                   min={0}
                   max={SLIDER_MAX_KWH}
                   step={50}
@@ -403,7 +339,7 @@ export default function Calculation() {
                     className="absolute -translate-x-1/2 font-semibold text-emerald-700 whitespace-nowrap"
                     style={{ left: `${EXEMPT_STOP_PCT}%` }}
                   >
-                    2,000 exempt
+                    2,000 free limit
                   </span>
                   <span className="absolute right-0 text-slate-400">
                     7,000+
@@ -415,7 +351,7 @@ export default function Calculation() {
             {/* Quick Household Presets */}
             <div className="pt-4 mt-4 border-t border-slate-100">
               <span className="block text-xs font-medium text-ink-muted mb-2.5">
-                Try a common bi-monthly usage
+                Try a common 2-month usage
               </span>
               <div className="flex flex-wrap gap-2">
                 {USAGE_PRESETS.map((preset) => {
@@ -441,11 +377,10 @@ export default function Calculation() {
 
             {/* Compact Rule Note */}
             <p className="mt-4 pt-3.5 border-t border-slate-100 text-xs leading-relaxed text-ink-muted">
-              Your first <strong className="text-ink">2,000 kWh</strong> per
-              bi-monthly bill always has{" "}
-              <strong className="text-ink">$0 surcharge</strong>. Bills of{" "}
-              <strong className="text-ink">$300 or less</strong> automatically
-              receive the 35% rebate.
+              Your first <strong className="text-ink">2,000 kWh</strong> every 2
+              months has <strong className="text-ink">$0 surcharge</strong>.
+              2-month bills of <strong className="text-ink">$300 or less</strong>{" "}
+              automatically get the 35% rebate.
             </p>
           </div>
 
@@ -463,7 +398,7 @@ export default function Calculation() {
               aria-hidden="true"
             />
 
-            {/* Hero Numbers: Current vs Proposed */}
+            {/* Hero Numbers: Current vs Proposed (2-month primary + monthly right below) */}
             <div className="p-5 sm:p-6">
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-0 sm:divide-x sm:divide-slate-200">
                 {/* Current Bill */}
@@ -473,13 +408,16 @@ export default function Calculation() {
                   </h2>
                   <div className="flex items-baseline gap-1.5 mt-1.5">
                     <span className="text-3xl font-bold tracking-tight tabular-nums text-ink sm:text-4xl">
-                      TT${formatCurrency(actualTotalDisplay)}
+                      TT${formatCurrency(actualBill.total)}
                     </span>
                     <span className="text-sm font-medium text-ink-muted">
-                      {frequency.priceSuffix}
+                      / 2 mos
                     </span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-ink-muted tabular-nums">
+                  <p className="mt-1 text-sm font-medium text-ink-muted tabular-nums">
+                    About TT${formatCurrency(actualBill.total / 2)} / month
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2 mt-2 text-xs text-ink-muted tabular-nums">
                     <span>Avg TT${actualEffectiveRate.toFixed(2)}/kWh</span>
                     {actualBill.rebateEligible && (
                       <span className="inline-flex items-center px-2 py-0.5 font-semibold text-emerald-800 bg-emerald-50 rounded-md ring-1 ring-inset ring-emerald-200">
@@ -501,13 +439,16 @@ export default function Calculation() {
                         "text-3xl font-bold tracking-tight tabular-nums sm:text-4xl"
                       )}
                     >
-                      TT${formatCurrency(proposedTotalDisplay)}
+                      TT${formatCurrency(proposedBill.total)}
                     </span>
                     <span className="text-sm font-medium text-ink-muted">
-                      {frequency.priceSuffix}
+                      / 2 mos
                     </span>
                   </div>
-                  <div className="mt-1.5 text-xs text-ink-muted tabular-nums">
+                  <p className="mt-1 text-sm font-medium text-ink-muted tabular-nums">
+                    About TT${formatCurrency(proposedBill.total / 2)} / month
+                  </p>
+                  <div className="mt-2 text-xs text-ink-muted tabular-nums">
                     Avg TT${proposedEffectiveRate.toFixed(2)}/kWh
                     {hasSurcharge && (
                       <span className="ml-2 font-semibold text-amber-800">
@@ -521,32 +462,28 @@ export default function Calculation() {
 
             {/* Difference Verdict Strip */}
             {hasSurcharge ? (
-              <div className="flex flex-col gap-2 px-5 py-4 border-y border-amber-200/80 bg-amber-50 sm:px-6 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-start gap-2.5">
-                  <ExclamationTriangleIcon
-                    className="w-5 h-5 text-amber-700 shrink-0 mt-0.5"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <p className="text-sm font-bold text-amber-950 tabular-nums sm:text-base">
-                      +TT${formatCurrency(surchargeDisplay)} extra{" "}
-                      {frequency.periodLabel} (+
-                      {proposedBill.percentIncrease.toFixed(1)}%)
-                    </p>
-                    <p className="text-xs text-amber-900/85 mt-0.5 tabular-nums">
-                      <strong>
-                        {formatNumber(proposedBill.surchargeableKwh, 0)} kWh
-                      </strong>{" "}
-                      exceeds the 2,000 kWh exempt limit.
-                      {frequency.value === "bimonthly"
-                        ? ` Equals +TT$${formatCurrency(
-                            proposedBill.surcharge / 2
-                          )} per month.`
-                        : ` Equals +TT$${formatCurrency(
-                            proposedBill.surcharge
-                          )} per bi-monthly bill.`}
-                    </p>
-                  </div>
+              <div className="flex items-start gap-2.5 px-5 py-4 border-y border-amber-200/80 bg-amber-50 sm:px-6">
+                <ExclamationTriangleIcon
+                  className="w-5 h-5 text-amber-700 shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <div>
+                  <p className="text-sm font-bold text-amber-950 tabular-nums sm:text-base">
+                    +TT${formatCurrency(proposedBill.surcharge)} extra every 2
+                    months (+{proposedBill.percentIncrease.toFixed(1)}%)
+                  </p>
+                  <p className="text-xs text-amber-900/85 mt-0.5 tabular-nums">
+                    About{" "}
+                    <strong>
+                      +TT${formatCurrency(proposedBill.surcharge / 2)} extra per
+                      month
+                    </strong>{" "}
+                    —{" "}
+                    <strong>
+                      {formatNumber(proposedBill.surchargeableKwh, 0)} kWh
+                    </strong>{" "}
+                    is over the 2,000 kWh free limit.
+                  </p>
                 </div>
               </div>
             ) : (
@@ -557,14 +494,14 @@ export default function Calculation() {
                 />
                 <div>
                   <p className="text-sm font-bold text-emerald-950 sm:text-base">
-                    No proposed surcharge applies (TT$0.00 extra)
+                    No extra surcharge (TT$0.00 increase)
                   </p>
                   <p className="text-xs text-emerald-900/85 mt-0.5 tabular-nums">
-                    Your {formatNumber(bimonthlyKwh, 0)} kWh bi-monthly usage is
-                    within the 2,000 kWh exempt limit
+                    Your {formatNumber(bimonthlyKwh, 0)} kWh 2-month usage is
+                    within the 2,000 kWh free limit
                     {remainingExemptKwh > 0
-                      ? ` (${formatNumber(remainingExemptKwh, 0)} kWh remaining before surcharge starts).`
-                      : " (right at the threshold)."}
+                      ? ` (${formatNumber(remainingExemptKwh, 0)} kWh below the limit).`
+                      : " (right at the limit)."}
                   </p>
                 </div>
               </div>
@@ -615,40 +552,40 @@ export default function Calculation() {
               {/* Statement Line Items */}
               <div>
                 <h3 className="text-xs font-semibold text-ink-muted mb-2.5">
-                  Bill breakdown ({frequency.periodLabel})
+                  2-month bill breakdown
                 </h3>
                 <dl className="divide-y divide-slate-100 text-sm tabular-nums">
                   <div className="flex items-center justify-between py-2">
                     <dt className="text-ink-muted">Energy charge</dt>
                     <dd className="font-medium text-ink">
-                      TT${formatCurrency(actualBill.base / divisor)}
+                      TT${formatCurrency(actualBill.base)}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between py-2">
                     <dt className="text-ink-muted">Customer service charge</dt>
                     <dd className="font-medium text-ink">
-                      TT${formatCurrency(actualBill.serviceCharge / divisor)}
+                      TT${formatCurrency(actualBill.serviceCharge)}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between py-2">
                     <dt className="text-ink-muted">VAT (12.5%)</dt>
                     <dd className="font-medium text-ink">
-                      TT${formatCurrency(actualBill.tax / divisor)}
+                      TT${formatCurrency(actualBill.tax)}
                     </dd>
                   </div>
                   {actualBill.discount > 0 && (
                     <div className="flex items-center justify-between py-2 text-emerald-800">
                       <dt className="font-medium">
-                        35% rebate (bi-monthly ≤ ${REBATE_THRESHOLD_BIMONTHLY})
+                        35% rebate (2-month bill ≤ ${REBATE_THRESHOLD_BIMONTHLY})
                       </dt>
                       <dd className="font-semibold">
-                        -TT${formatCurrency(actualBill.discount / divisor)}
+                        -TT${formatCurrency(actualBill.discount)}
                       </dd>
                     </div>
                   )}
                   <div className="flex items-center justify-between py-2.5 font-semibold text-ink">
-                    <dt>Current T&amp;TEC total</dt>
-                    <dd>TT${formatCurrency(actualTotalDisplay)}</dd>
+                    <dt>Current T&amp;TEC total (2 months)</dt>
+                    <dd>TT${formatCurrency(actualBill.total)}</dd>
                   </div>
                   <div
                     className={classNames(
@@ -659,13 +596,13 @@ export default function Calculation() {
                     <dt>Proposed renewable energy surcharge</dt>
                     <dd>
                       {hasSurcharge
-                        ? `+TT$${formatCurrency(surchargeDisplay)}`
+                        ? `+TT$${formatCurrency(proposedBill.surcharge)}`
                         : "TT$0.00"}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between pt-3 text-base font-bold text-ink">
-                    <dt>Proposed total</dt>
-                    <dd>TT${formatCurrency(proposedTotalDisplay)}</dd>
+                    <dt>Proposed total (2 months)</dt>
+                    <dd>TT${formatCurrency(proposedBill.total)}</dd>
                   </div>
                 </dl>
               </div>
@@ -685,9 +622,9 @@ export default function Calculation() {
           >
             {(
               [
-                { id: "breakdown", label: "Tier-by-tier math" },
-                { id: "schedule", label: "Rate schedule" },
-                { id: "guide", label: "How to read your bill" },
+                { id: "breakdown", label: "How your bill adds up" },
+                { id: "schedule", label: "Current & proposed rates" },
+                { id: "guide", label: "Where to find your kWh" },
               ] as const
             ).map((tab) => {
               const isActive = activeTab === tab.id;
@@ -712,27 +649,19 @@ export default function Calculation() {
           </div>
 
           <div className="p-5 sm:p-6">
-            {/* Tab 1: Live Tier-by-Tier Math */}
+            {/* Tab 1: Live Tier-by-Tier Breakdown */}
             {activeTab === "breakdown" && (
               <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
                 {/* Surcharge Tiers */}
                 <div>
                   <div className="flex items-baseline justify-between gap-2 mb-3">
                     <h2 className="text-base font-semibold text-ink">
-                      Proposed surcharge by tier
+                      Proposed surcharge by bracket
                     </h2>
                     <span className="text-xs text-ink-muted">
-                      Assessed bi-monthly
+                      Every 2 months
                     </span>
                   </div>
-
-                  {frequency.value === "monthly" && (
-                    <p className="mb-3 text-xs text-ink-muted tabular-nums">
-                      Brackets are evaluated on your{" "}
-                      <strong>{formatNumber(bimonthlyKwh, 0)} kWh</strong>{" "}
-                      bi-monthly total, with costs shown divided by 2.
-                    </p>
-                  )}
 
                   <div className="space-y-2.5">
                     {proposedBill.surchargeBreakdown.map((tier) => {
@@ -766,7 +695,7 @@ export default function Calculation() {
                             >
                               {isExempt
                                 ? "TT$0.00"
-                                : `+TT$${formatCurrency(tier.cost / divisor)}`}
+                                : `+TT$${formatCurrency(tier.cost)}`}
                             </span>
                           </div>
                           <div className="w-full h-1.5 mt-2 overflow-hidden rounded-full bg-slate-200">
@@ -780,12 +709,11 @@ export default function Calculation() {
                           </div>
                           <div className="flex items-center justify-between mt-1.5 text-xs text-ink-muted tabular-nums">
                             <span>
-                              {formatNumber(tier.units / divisor, 1)} kWh in
-                              this band
+                              {formatNumber(tier.units, 0)} kWh in this bracket
                             </span>
                             <span>
                               {isExempt
-                                ? "Exempt ($0.00/kWh)"
+                                ? "No surcharge ($0.00/kWh)"
                                 : `$${tier.rate.toFixed(2)}/kWh`}
                             </span>
                           </div>
@@ -799,10 +727,10 @@ export default function Calculation() {
                 <div>
                   <div className="flex items-baseline justify-between gap-2 mb-3">
                     <h2 className="text-base font-semibold text-ink">
-                      Current T&amp;TEC energy tiers
+                      Regular T&amp;TEC energy charge
                     </h2>
                     <span className="text-xs text-ink-muted">
-                      Base energy charge
+                      Every 2 months
                     </span>
                   </div>
 
@@ -826,7 +754,7 @@ export default function Calculation() {
                               {tier.rangeLabel}
                             </span>
                             <span className="font-semibold text-ink">
-                              TT${formatCurrency(tier.cost / divisor)}
+                              TT${formatCurrency(tier.cost)}
                             </span>
                           </div>
                           <div className="w-full h-1.5 mt-2 overflow-hidden rounded-full bg-slate-200">
@@ -837,7 +765,7 @@ export default function Calculation() {
                           </div>
                           <div className="flex items-center justify-between mt-1.5 text-xs text-ink-muted tabular-nums">
                             <span>
-                              {formatNumber(tier.units / divisor, 1)} kWh × $
+                              {formatNumber(tier.units, 0)} kWh × $
                               {tier.rate.toFixed(2)}
                             </span>
                             <span>{tier.label}</span>
@@ -849,12 +777,12 @@ export default function Calculation() {
 
                   <div className="p-4 mt-4 text-xs leading-relaxed text-ink-muted rounded-xl bg-slate-50 border border-slate-200/80">
                     <strong className="text-ink">
-                      Why your whole bill isn&apos;t charged at the top rate:
+                      You don&apos;t pay the higher rate on your whole bill:
                     </strong>{" "}
-                    Both T&amp;TEC energy rates and the proposed surcharge are{" "}
-                    <strong className="text-ink">graduated</strong>. For
+                    Your first 2,000 kWh always stay surcharge-free. For
                     example, at 2,800 kWh you pay $0.85/kWh only on the 700 kWh
-                    from 2,001–2,700, and $1.00/kWh only on the final 100 kWh.
+                    between 2,001 and 2,700, and $1.00/kWh only on the last 100
+                    kWh.
                   </div>
                 </div>
               </div>
@@ -866,14 +794,14 @@ export default function Calculation() {
                 <div className="overflow-hidden border rounded-xl border-slate-200">
                   <div className="px-4 py-3 border-b border-slate-200 bg-slate-50">
                     <h2 className="text-sm font-semibold text-ink">
-                      Current T&amp;TEC residential rates (bi-monthly)
+                      Current T&amp;TEC residential rates (2-month bill)
                     </h2>
                   </div>
                   <table className="min-w-full divide-y divide-slate-200 text-sm tabular-nums">
                     <thead className="bg-white">
                       <tr>
                         <th className="px-4 py-2.5 text-left font-semibold text-ink-muted">
-                          Usage band
+                          Usage bracket
                         </th>
                         <th className="px-4 py-2.5 text-right font-semibold text-ink-muted">
                           Rate / kWh
@@ -896,16 +824,16 @@ export default function Calculation() {
                   <div className="px-4 py-3 text-xs text-ink-muted bg-slate-50 border-t border-slate-200 space-y-1">
                     <p>
                       Customer service charge: TT$
-                      {CURRENT_SERVICE_CHARGE_BIMONTHLY.toFixed(2)} per bi-month
+                      {CURRENT_SERVICE_CHARGE_BIMONTHLY.toFixed(2)} every 2
+                      months
                     </p>
                     <p>
                       VAT: {(VAT_RATE * 100).toFixed(1)}% on energy and service
                       charge
                     </p>
                     <p>
-                      Rebate: {(REBATE_RATE * 100).toFixed(0)}% off when
-                      bi-monthly total is TT${REBATE_THRESHOLD_BIMONTHLY} or
-                      less
+                      Rebate: {(REBATE_RATE * 100).toFixed(0)}% off when your
+                      2-month total is TT${REBATE_THRESHOLD_BIMONTHLY} or less
                     </p>
                   </div>
                 </div>
@@ -913,14 +841,14 @@ export default function Calculation() {
                 <div className="overflow-hidden border rounded-xl border-slate-200">
                   <div className="px-4 py-3 border-b border-slate-200 bg-slate-50">
                     <h2 className="text-sm font-semibold text-ink">
-                      Proposed renewable energy surcharge (bi-monthly)
+                      Proposed renewable energy surcharge (2-month bill)
                     </h2>
                   </div>
                   <table className="min-w-full divide-y divide-slate-200 text-sm tabular-nums">
                     <thead className="bg-white">
                       <tr>
                         <th className="px-4 py-2.5 text-left font-semibold text-ink-muted">
-                          Usage band
+                          Usage bracket
                         </th>
                         <th className="px-4 py-2.5 text-right font-semibold text-ink-muted">
                           Extra / kWh
@@ -947,13 +875,13 @@ export default function Calculation() {
                               {tier.rangeLabel}
                               {isActiveBand && (
                                 <span className="ml-2 inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-md bg-utility text-white">
-                                  Your tier
+                                  Your bracket
                                 </span>
                               )}
                             </td>
                             <td className="px-4 py-2.5 text-right font-semibold text-ink">
                               {tier.rate === 0
-                                ? "TT$0.00 (Exempt)"
+                                ? "TT$0.00 (Free)"
                                 : `+TT$${tier.rate.toFixed(2)}`}
                             </td>
                           </tr>
@@ -962,7 +890,7 @@ export default function Calculation() {
                     </tbody>
                   </table>
                   <div className="px-4 py-3 text-xs text-ink-muted bg-slate-50 border-t border-slate-200">
-                    Added on top of your standard T&amp;TEC bill. VAT (12.5%)
+                    Added on top of your regular T&amp;TEC bill. VAT (12.5%)
                     applies to standard T&amp;TEC charges only.
                   </div>
                 </div>
@@ -974,25 +902,23 @@ export default function Calculation() {
               <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                 <div className="space-y-1.5">
                   <h2 className="text-sm font-semibold text-ink">
-                    1. Find your kWh on your T&amp;TEC bill
+                    1. Look for kWh Used on your bill
                   </h2>
                   <p className="text-sm leading-relaxed text-ink-muted">
-                    Look for <strong className="text-ink">kWh Used</strong> or{" "}
-                    <strong className="text-ink">Total Consumption</strong> on
-                    your 2-month residential statement. Enter that number in{" "}
-                    <strong className="text-ink">Enter kWh used</strong>.
+                    On your 2-month T&amp;TEC bill, find{" "}
+                    <strong className="text-ink">kWh Used</strong> (or Total
+                    Consumption). Type that number into{" "}
+                    <strong className="text-ink">I know my kWh</strong>.
                   </p>
                 </div>
                 <div className="space-y-1.5">
                   <h2 className="text-sm font-semibold text-ink">
-                    2. Only know your dollar total?
+                    2. Only know how much you paid?
                   </h2>
                   <p className="text-sm leading-relaxed text-ink-muted">
-                    Switch to{" "}
-                    <strong className="text-ink">Enter current bill ($)</strong>{" "}
-                    and type the total you normally pay every 2 months. The
-                    calculator works backwards from T&amp;TEC&apos;s current
-                    tariff to estimate your kWh.
+                    Tap <strong className="text-ink">I know my $ bill</strong>{" "}
+                    and enter the dollar amount you usually pay every 2 months.
+                    We&apos;ll estimate your kWh automatically.
                   </p>
                 </div>
                 <div className="space-y-1.5">
@@ -1000,9 +926,9 @@ export default function Calculation() {
                     3. How the 2,000 kWh limit works
                   </h2>
                   <p className="text-sm leading-relaxed text-ink-muted">
-                    The proposed surcharge only applies to bi-monthly usage
-                    above 2,000 kWh (about 1,000 kWh per month). Households at
-                    or below 2,000 kWh see no increase.
+                    The proposed surcharge only applies when your 2-month bill
+                    goes over 2,000 kWh (about 1,000 kWh per month). Homes at or
+                    below 2,000 kWh pay no extra surcharge.
                   </p>
                 </div>
                 <div className="md:col-span-3 flex items-start gap-2.5 p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs leading-relaxed text-ink-muted">
@@ -1011,10 +937,10 @@ export default function Calculation() {
                     aria-hidden="true"
                   />
                   <p>
-                    Estimates reflect standard T&amp;TEC residential bi-monthly
-                    tariffs plus the proposed graduated Renewable Energy
-                    Surcharge. VAT (12.5%) is calculated on standard T&amp;TEC
-                    energy and customer charges only.
+                    Estimates use standard T&amp;TEC residential 2-month rates
+                    plus the proposed graduated Renewable Energy Surcharge. VAT
+                    (12.5%) is calculated on regular T&amp;TEC energy and
+                    customer charges only.
                   </p>
                 </div>
               </div>
