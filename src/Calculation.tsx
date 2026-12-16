@@ -170,7 +170,7 @@ export default function Calculation() {
             </h1>
             <p className="mt-1 text-sm text-ink-muted sm:text-base">
               Enter your regular 2-month T&amp;TEC bill to see what you pay now
-              and what changes under the proposed surcharge.
+              and what changes from Jan 1, 2027.
             </p>
           </div>
         </div>
@@ -621,7 +621,9 @@ export default function Calculation() {
                     </dd>
                   </div>
                   <div className="flex items-center justify-between py-2">
-                    <dt className="text-ink-muted">VAT (12.5%)</dt>
+                    <dt className="text-ink-muted">
+                      VAT (12.5% on regular T&amp;TEC charges)
+                    </dt>
                     <dd className="font-medium text-ink">
                       TT${formatCurrency(actualBill.tax)}
                     </dd>
@@ -643,11 +645,16 @@ export default function Calculation() {
                   <div
                     className={classNames(
                       hasSurcharge ? "text-amber-900" : "text-emerald-800",
-                      "flex items-center justify-between py-2.5 font-semibold"
+                      "flex items-center justify-between gap-4 py-2.5 font-semibold"
                     )}
                   >
-                    <dt>Proposed renewable energy surcharge</dt>
-                    <dd>
+                    <dt>
+                      <div>Renewable energy surcharge</div>
+                      <div className="text-xs font-normal text-ink-muted mt-0.5">
+                        No VAT or interest charged (effective Jan 1, 2027)
+                      </div>
+                    </dt>
+                    <dd className="shrink-0">
                       {hasSurcharge
                         ? `+TT$${formatCurrency(proposedBill.surcharge)}`
                         : "TT$0.00"}
@@ -1018,8 +1025,8 @@ export default function Calculation() {
                     </tbody>
                   </table>
                   <div className="px-4 py-3 text-xs text-ink-muted bg-slate-50 border-t border-slate-200">
-                    Added on top of your regular T&amp;TEC bill. VAT (12.5%)
-                    applies to standard T&amp;TEC charges only.
+                    Itemized separately on your bill from Jan 1, 2027. T&amp;TEC
+                    has confirmed no VAT or interest applies to this surcharge.
                   </div>
                 </div>
               </div>
@@ -1033,9 +1040,10 @@ export default function Calculation() {
                     1. Look for kWh Used on your bill
                   </h2>
                   <p className="text-sm leading-relaxed text-ink-muted">
-                    On your 2-month T&amp;TEC bill, find{" "}
-                    <strong className="text-ink">kWh Used</strong> (or Total
-                    Consumption). Type that number into{" "}
+                    On your 2-month T&amp;TEC bill (or at{" "}
+                    <strong className="text-ink">portal.ttec.co.tt</strong>),
+                    find <strong className="text-ink">kWh Used</strong> or Total
+                    Consumption, then type it into{" "}
                     <strong className="text-ink">I know my kWh</strong>.
                   </p>
                 </div>
@@ -1066,9 +1074,10 @@ export default function Calculation() {
                   />
                   <p>
                     Estimates use standard T&amp;TEC residential 2-month rates
-                    plus the proposed graduated Renewable Energy Surcharge. VAT
-                    (12.5%) is calculated on regular T&amp;TEC energy and
-                    customer charges only.
+                    plus the graduated Renewable Energy Surcharge taking effect
+                    Jan 1, 2027. VAT (12.5%) applies to regular T&amp;TEC energy
+                    and customer charges only — no VAT or interest is added to
+                    the surcharge.
                   </p>
                 </div>
               </div>
