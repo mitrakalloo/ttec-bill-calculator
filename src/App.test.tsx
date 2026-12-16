@@ -73,4 +73,20 @@ describe("T&TEC Bill Calculator UI", () => {
       })
     ).toBeInTheDocument();
   });
+
+  test("renders dotted rebate and surcharge markers and jumps to 889 kWh rebate cutoff when clicked", () => {
+    render(<App />);
+    expect(screen.getByTestId("rebate-threshold-marker")).toBeInTheDocument();
+    expect(
+      screen.getByTestId("surcharge-threshold-marker")
+    ).toBeInTheDocument();
+
+    const rebateButton = screen.getByRole("button", {
+      name: /889 kWh 35% rebate/i,
+    });
+    fireEvent.click(rebateButton);
+
+    expect(screen.getByText(/35% rebate active/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/TT\$194\.86/).length).toBeGreaterThan(0);
+  });
 });

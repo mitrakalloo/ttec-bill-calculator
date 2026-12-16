@@ -10,12 +10,14 @@ import {
   CURRENT_ENERGY_TIERS,
   CURRENT_SERVICE_CHARGE_BIMONTHLY,
   PROPOSED_SURCHARGE_TIERS,
+  REBATE_MAX_KWH_BIMONTHLY,
   REBATE_RATE,
   REBATE_THRESHOLD_BIMONTHLY,
   SURCHARGE_EXEMPT_KWH_BIMONTHLY,
   VAT_RATE,
   calculateActualBill,
   calculateProposedBill,
+  calculateReductionSavings,
   estimateKwhFromActualBill,
   formatCurrency,
   formatNumber,
@@ -40,7 +42,9 @@ const USAGE_PRESETS: readonly UsagePreset[] = [
 ];
 
 const SLIDER_MAX_KWH = 7000;
+const REBATE_STOP_PCT = (REBATE_MAX_KWH_BIMONTHLY / SLIDER_MAX_KWH) * 100;
 const EXEMPT_STOP_PCT = (SURCHARGE_EXEMPT_KWH_BIMONTHLY / SLIDER_MAX_KWH) * 100;
+const REBATE_MAX_BILL_TOTAL = calculateActualBill(REBATE_MAX_KWH_BIMONTHLY).total;
 
 function classNames(
   ...classes: Array<string | false | null | undefined>
@@ -90,6 +94,14 @@ export default function Calculation() {
     0,
     SURCHARGE_EXEMPT_KWH_BIMONTHLY - bimonthlyKwh
   );
+  const remainingRebateKwh = Math.max(
+    0,
+    REBATE_MAX_KWH_BIMONTHLY - bimonthlyKwh
+  );
+  const savingsPer100Kwh = useMemo(
+    () => calculateReductionSavings(bimonthlyKwh, 100),
+    [bimonthlyKwh]
+  );
 
   const actualEffectiveRate =
     bimonthlyKwh > 0 ? actualBill.total / bimonthlyKwh : 0;
@@ -106,11 +118,13 @@ export default function Calculation() {
   const sliderFillPct = (sliderValue / SLIDER_MAX_KWH) * 100;
 
   const sliderTrackBackground = useMemo(() => {
-    const safeFillEnd = Math.min(sliderFillPct, EXEMPT_STOP_PCT);
-    if (sliderFillPct <= EXEMPT_STOP_PCT) {
-      return `linear-gradient(to right, #15803d 0%, #15803d ${safeFillEnd}%, #d1fae5 ${safeFillEnd}%, #d1fae5 ${EXEMPT_STOP_PCT}%, #e2e8f0 ${EXEMPT_STOP_PCT}%, #e2e8f0 100%)`;
+    if (sliderFillPct <= REBATE_STOP_PCT) {
+      return `linear-gradient(to right, #0f766e 0%, #0f766e ${sliderFillPct}%, #ccfbf1 ${sliderFillPct}%, #ccfbf1 ${REBATE_STOP_PCT}%, #dbeafe ${REBATE_STOP_PCT}%, #dbeafe ${EXEMPT_STOP_PCT}%, #e2e8f0 ${EXEMPT_STOP_PCT}%, #e2e8f0 100%)`;
     }
-    return `linear-gradient(to right, #15803d 0%, #15803d ${EXEMPT_STOP_PCT}%, #d97706 ${EXEMPT_STOP_PCT}%, #d97706 ${sliderFillPct}%, #e2e8f0 ${sliderFillPct}%, #e2e8f0 100%)`;
+    if (sliderFillPct <= EXEMPT_STOP_PCT) {
+      return `linear-gradient(to right, #0f766e 0%, #0f766e ${REBATE_STOP_PCT}%, #0369a1 ${REBATE_STOP_PCT}%, #0369a1 ${sliderFillPct}%, #dbeafe ${sliderFillPct}%, #dbeafe ${EXEMPT_STOP_PCT}%, #e2e8f0 ${EXEMPT_STOP_PCT}%, #e2e8f0 100%)`;
+    }
+    return `linear-gradient(to right, #0f766e 0%, #0f766e ${REBATE_STOP_PCT}%, #0369a1 ${REBATE_STOP_PCT}%, #0369a1 ${EXEMPT_STOP_PCT}%, #d97706 ${EXEMPT_STOP_PCT}%, #d97706 ${sliderFillPct}%, #e2e8f0 ${sliderFillPct}%, #e2e8f0 100%)`;
   }, [sliderFillPct]);
 
   const handleModeSwitch = (nextMode: InputMode) => {
@@ -305,7 +319,7 @@ export default function Calculation() {
               )}
             </div>
 
-            {/* Two-Zone Range Slider with 2,000 kWh Threshold */}
+            {/* Three-Zone Range Slider with Dotted Rebate (889 kWh) & Surcharge (2,000 kWh) Markers */}
             <div className="mt-6">
               <div className="flex items-center justify-between text-xs mb-2">
                 <span className="font-medium text-ink-muted">
@@ -317,7 +331,39 @@ export default function Calculation() {
                 </span>
               </div>
 
+              {/* Upper Lane: 35% Rebate Threshold Marker (~889 kWh) */}
+              <div className="relative h-7 mb-0.5">
+                <button
+                  type="button"
+                  onClick={() => handlePresetClick(REBATE_MAX_KWH_BIMONTHLY)}
+                  style={{ left: `${REBATE_STOP_PCT}%` }}
+                  aria-label="889 kWh 35% rebate cutoff"
+                  title="Click to jump to the 889 kWh 35% rebate cutoff"
+                  className="absolute bottom-0 -translate-x-2 inline-flex items-center gap-1 px-1.5 py-0.5 text-[11px] font-semibold text-teal-800 bg-teal-50 border border-teal-200 rounded-md whitespace-nowrap tabular-nums cursor-pointer hover:bg-teal-100 transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-utility"
+                >
+                  <span>{REBATE_MAX_KWH_BIMONTHLY} kWh</span>{" "}
+                  <span className="text-teal-700 font-medium">35% rebate</span>
+                </button>
+              </div>
+
+              {/* Slider Track + Dotted Vertical Lines */}
               <div className="relative py-2">
+                {/* Dotted vertical marker for 35% Rebate Cutoff (889 kWh) */}
+                <div
+                  aria-hidden="true"
+                  data-testid="rebate-threshold-marker"
+                  style={{ left: `${REBATE_STOP_PCT}%` }}
+                  className="pointer-events-none absolute -top-1 bottom-0.5 border-l-2 border-dotted border-teal-700 z-10"
+                />
+
+                {/* Dotted vertical marker for Surcharge Start (2,000 kWh) */}
+                <div
+                  aria-hidden="true"
+                  data-testid="surcharge-threshold-marker"
+                  style={{ left: `${EXEMPT_STOP_PCT}%` }}
+                  className="pointer-events-none absolute top-0.5 -bottom-1.5 border-l-2 border-dotted border-amber-700 z-10"
+                />
+
                 <input
                   type="range"
                   aria-label="2-month kWh usage slider"
@@ -327,24 +373,31 @@ export default function Calculation() {
                   value={sliderValue}
                   onChange={(e) => handleSliderChange(e.target.value)}
                   style={{ background: sliderTrackBackground }}
-                  className="utility-slider w-full h-2 rounded-full"
+                  className="utility-slider relative z-20 w-full h-2 rounded-full"
                 />
-                {/* 2,000 kWh Threshold Tick */}
-                <div
-                  className="relative h-5 mt-1 text-[11px] font-medium select-none tabular-nums"
-                  aria-hidden="true"
+              </div>
+
+              {/* Lower Lane: Bounds + 2,000 kWh Surcharge Marker */}
+              <div className="relative h-7 mt-0.5 text-[11px] font-medium select-none tabular-nums">
+                <span className="absolute left-0 top-1 text-slate-400">0</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handlePresetClick(SURCHARGE_EXEMPT_KWH_BIMONTHLY)
+                  }
+                  style={{ left: `${EXEMPT_STOP_PCT}%` }}
+                  aria-label="2,000 kWh surcharge starts"
+                  title="Click to jump to the 2,000 kWh surcharge threshold"
+                  className="absolute top-0 -translate-x-4 inline-flex items-center gap-1 px-1.5 py-0.5 text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-md whitespace-nowrap tabular-nums cursor-pointer hover:bg-amber-100 transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-utility"
                 >
-                  <span className="absolute left-0 text-slate-400">0</span>
-                  <span
-                    className="absolute -translate-x-1/2 font-semibold text-emerald-700 whitespace-nowrap"
-                    style={{ left: `${EXEMPT_STOP_PCT}%` }}
-                  >
-                    2,000 free limit
+                  <span>2,000 kWh</span>{" "}
+                  <span className="text-amber-800 font-medium">
+                    surcharge starts
                   </span>
-                  <span className="absolute right-0 text-slate-400">
-                    7,000+
-                  </span>
-                </div>
+                </button>
+                <span className="absolute right-0 top-1 text-slate-400">
+                  7,000+
+                </span>
               </div>
             </div>
 
@@ -377,10 +430,10 @@ export default function Calculation() {
 
             {/* Compact Rule Note */}
             <p className="mt-4 pt-3.5 border-t border-slate-100 text-xs leading-relaxed text-ink-muted">
+              Up to <strong className="text-ink">{REBATE_MAX_KWH_BIMONTHLY} kWh</strong>{" "}
+              (TT$300 or less) gets a <strong className="text-ink">35% rebate</strong>.
               Your first <strong className="text-ink">2,000 kWh</strong> every 2
               months has <strong className="text-ink">$0 surcharge</strong>.
-              2-month bills of <strong className="text-ink">$300 or less</strong>{" "}
-              automatically get the 35% rebate.
             </p>
           </div>
 
@@ -605,6 +658,81 @@ export default function Calculation() {
                     <dd>TT${formatCurrency(proposedBill.total)}</dd>
                   </div>
                 </dl>
+              </div>
+
+              {/* Contextual Savings / Threshold Insight */}
+              <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs leading-relaxed text-ink-muted tabular-nums">
+                <InformationCircleIcon
+                  className="w-4 h-4 text-utility shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <p>
+                  {actualBill.rebateEligible ? (
+                    <>
+                      <strong className="text-ink">
+                        35% rebate active (saving TT$
+                        {formatCurrency(actualBill.discount)}):
+                      </strong>{" "}
+                      {remainingRebateKwh > 0
+                        ? `You have ${formatNumber(
+                            remainingRebateKwh,
+                            0
+                          )} kWh of room before the ${REBATE_MAX_KWH_BIMONTHLY} kWh cutoff.`
+                        : `You are right at the ${REBATE_MAX_KWH_BIMONTHLY} kWh cutoff.`}{" "}
+                      Going to 890 kWh removes the rebate and jumps the 2-month
+                      bill to TT$300.15.
+                    </>
+                  ) : bimonthlyKwh <= 1050 ? (
+                    <>
+                      <strong className="text-ink">
+                        Just above the 35% rebate cutoff:
+                      </strong>{" "}
+                      You are{" "}
+                      <strong className="text-ink">
+                        {formatNumber(
+                          bimonthlyKwh - REBATE_MAX_KWH_BIMONTHLY,
+                          0
+                        )}{" "}
+                        kWh
+                      </strong>{" "}
+                      over {REBATE_MAX_KWH_BIMONTHLY} kWh. Dropping to{" "}
+                      {REBATE_MAX_KWH_BIMONTHLY} kWh would cut your 2-month bill
+                      to TT${formatCurrency(REBATE_MAX_BILL_TOTAL)} (saving TT$
+                      {formatCurrency(actualBill.total - REBATE_MAX_BILL_TOTAL)}
+                      ).
+                    </>
+                  ) : hasSurcharge ? (
+                    <>
+                      <strong className="text-ink">
+                        How saving electricity helps:
+                      </strong>{" "}
+                      Cutting{" "}
+                      <strong className="text-ink">
+                        {formatNumber(savingsPer100Kwh.reducedBy, 0)} kWh
+                      </strong>{" "}
+                      off your 2-month bill saves{" "}
+                      <strong className="text-ink">
+                        TT${formatCurrency(savingsPer100Kwh.savings)}
+                      </strong>{" "}
+                      under the proposed rates. Staying at or below 2,000 kWh
+                      removes the full TT$
+                      {formatCurrency(proposedBill.surcharge)} surcharge.
+                    </>
+                  ) : (
+                    <>
+                      <strong className="text-ink">Good to know:</strong> At
+                      your current usage, every{" "}
+                      <strong className="text-ink">
+                        {formatNumber(savingsPer100Kwh.reducedBy, 0)} kWh
+                      </strong>{" "}
+                      you save lowers your 2-month bill by{" "}
+                      <strong className="text-ink">
+                        TT${formatCurrency(savingsPer100Kwh.savings)}
+                      </strong>
+                      .
+                    </>
+                  )}
+                </p>
               </div>
             </div>
           </div>

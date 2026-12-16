@@ -1,7 +1,9 @@
 import {
+  REBATE_MAX_KWH_BIMONTHLY,
   calculateActualBill,
   calculateBill,
   calculateProposedBill,
+  calculateReductionSavings,
   estimateKwhFromActualBill,
 } from "./utilities";
 
@@ -92,5 +94,25 @@ describe("T&TEC billing utilities", () => {
       2000
     );
     expect(cost).toBeCloseTo(666, 2);
+  });
+
+  test("identifies the exact 889 kWh rebate cliff boundary", () => {
+    const atLimit = calculateActualBill(REBATE_MAX_KWH_BIMONTHLY);
+    const justOver = calculateActualBill(REBATE_MAX_KWH_BIMONTHLY + 1);
+
+    expect(atLimit.rebateEligible).toBe(true);
+    expect(atLimit.subtotal).toBeLessThanOrEqual(300);
+    expect(atLimit.total).toBeCloseTo(194.86, 2);
+
+    expect(justOver.rebateEligible).toBe(false);
+    expect(justOver.subtotal).toBeGreaterThan(300);
+    expect(justOver.total).toBeCloseTo(300.15, 2);
+  });
+
+  test("calculates accurate savings for reducing usage by 100 kWh", () => {
+    // At 2,500 kWh: 100 kWh saved avoids $0.37*1.125 ($41.625) + $0.85 ($85) = $126.625
+    const result = calculateReductionSavings(2500, 100);
+    expect(result.reducedBy).toBe(100);
+    expect(result.savings).toBeCloseTo(126.625, 2);
   });
 });

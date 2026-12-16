@@ -2,6 +2,8 @@ export const VAT_RATE = 0.125;
 export const CURRENT_SERVICE_CHARGE_BIMONTHLY = 6.0;
 export const REBATE_THRESHOLD_BIMONTHLY = 300.0;
 export const REBATE_RATE = 0.35;
+/** Highest whole kWh per 2-month bill that stays at or below the $300 rebate cutoff ($299.79 pre-rebate). */
+export const REBATE_MAX_KWH_BIMONTHLY = 889;
 export const SURCHARGE_EXEMPT_KWH_BIMONTHLY = 2000;
 
 export interface RateTier {
@@ -329,4 +331,25 @@ export const formatNumber = (value: number, maxDecimals = 0): string => {
     minimumFractionDigits: 0,
     maximumFractionDigits: maxDecimals,
   }).format(num);
+};
+
+/**
+ * Computes the savings from reducing usage by `reductionKwh` (defaults to 100 kWh)
+ * under the proposed rate structure, giving users an actionable rule of thumb.
+ */
+export const calculateReductionSavings = (
+  bimonthlyKwh: number,
+  reductionKwh = 100
+): { reducedBy: number; savings: number } => {
+  const current = sanitizeNumber(bimonthlyKwh);
+  const reducedBy = Math.min(current, sanitizeNumber(reductionKwh));
+  if (reducedBy <= 0) {
+    return { reducedBy: 0, savings: 0 };
+  }
+  const before = calculateProposedBill(current).total;
+  const after = calculateProposedBill(current - reducedBy).total;
+  return {
+    reducedBy,
+    savings: Math.max(0, before - after),
+  };
 };
